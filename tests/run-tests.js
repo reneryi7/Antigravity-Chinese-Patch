@@ -1,5 +1,5 @@
 /**
- * Antigravity 中文汉化补丁 v4.1 - 全面单元测试与 Antigravity 2.35.0 架构回归测试套件
+ * Antigravity 中文汉化补丁 v4.2 - 全面单元测试与 Antigravity 2.38.0 架构回归测试套件
  */
 
 'use strict';
@@ -306,6 +306,74 @@ assert.strictEqual(runtime.translateString('browser'), 'browser');
 assert.strictEqual(runtime.translateString('automation'), 'automation');
 assert.strictEqual(runtime.translateString('research'), 'research');
 
+// 4.5 验证 Antigravity 2.38.0 全量新增界面文案、动态正则与主进程模块覆盖
+const v238Cases = [
+  ['Hide name and email', '隐藏姓名和邮箱'],
+  ['Context and quota indicator', '上下文与额度指示器'],
+  ['Context Window', '上下文窗口'],
+  ['72% used', '已使用 72%'],
+  ['85% of the context window used', '上下文窗口已使用 85%'],
+  ['Context window 64% full', '上下文窗口已占用 64%'],
+  ['Context window about 91% full, compacted since the last response', '上下文窗口约已占用 91%（自上次回复后已压缩）'],
+  ['Seasonal touches', '节日彩蛋'],
+  ['Hide snow', '隐藏雪花'],
+  ['Import from Chrome', '从 Chrome 导入'],
+  ['Import cookies from Chrome (github.com)', '从 Chrome 导入 Cookie（github.com）'],
+  ['Network Secret', '网络密钥'],
+  ['Environment Variable', '环境变量'],
+  ['Replace environment variable: API_KEY', '替换环境变量：API_KEY'],
+  ['Banked Resets', '储备重置额度'],
+  ['Use banked reset (2 left)', '使用储备重置额度（剩余 2 次）'],
+  ['· Expires Dec 31 (14d left)', '· 有效期至 Dec 31（剩余 14 天）'],
+  ['Saved Gemini API key ending in 9a3f', '已保存尾号为 9a3f 的 Gemini API 密钥'],
+  ['Computer use: app permissions', '电脑操控：应用权限'],
+  ['Revoke all Always', '撤销所有“始终允许”'],
+  ['Always allow Slack (still asks before deleting or sending)', '始终允许 Slack（删除或发送前仍会询问）'],
+  ['Take over myself', '由我亲自接管'],
+  ['Deny & Stop', '拒绝并停止'],
+  ['Feeds', '动态流'],
+  ["You're all caught up", '已全部处理完毕'],
+  ['2 agents are working quietly in the background. Anything that needs your input will show up here.', '2 个智能体正在后台静默运行。任何需要您介入的事项都会显示在此处。'],
+  ['Show all (12)', '显示全部（12）'],
+  ['Reset (3 cleared)', '重置（已清除 3 项）'],
+  ['Hide non-admin (4)', '隐藏非管理员（4）'],
+  ['Same conversation each run', '每次运行沿用同一对话'],
+  ['New conversation each run', '每次运行新建独立对话'],
+  ['in the same conversation', '在同一对话中'],
+  ['Live browser', '实时浏览器'],
+  ['Take control', '接管控制'],
+  ['This project is in Restricted Mode', '此项目处于受限模式'],
+  ['Stay restricted', '保持受限模式'],
+  ['Trust folders in my-repo?', '确认信任 my-repo 中的文件夹吗？'],
+  ['Fork in Current Folder', '在当前文件夹分叉'],
+  ['Fork in New Git Worktree', '在新建 Git Worktree 中分叉'],
+  ['Rate call', '评价通话'],
+  ['Misheard me', '听错我说的话'],
+  ['Mass Spectrometry', '质谱分析'],
+  ['Loading Remote Control QR code…', '正在加载远程控制二维码…'],
+  ["AI Credits are used when you've exceeded your model quota.", '当您的模型配额用尽时，将消耗 AI 点数。'],
+];
+for (const [src, expected] of v238Cases) {
+  const actual = runtime.translateString(src);
+  assert.strictEqual(actual, expected, `2.38.0 词条翻译断言失败: "${src}" => "${actual}" (期望 "${expected}")`);
+}
+// 2.38 市场新增插件与子技能断言
+assert.ok(
+  /[\u4e00-\u9fa5]/.test(runtime.translateString("Connect Harvey's legal AI to Antigravity for general legal Q&A, Vault project document analysis, and specialized knowledge source research.")),
+  'Harvey 插件简介应已翻译'
+);
+assert.ok(
+  /[\u4e00-\u9fa5]/.test(runtime.translateString('Generate 3D models from text or images with Meshy, then texture them and download game-ready GLB, FBX, OBJ and USDZ files, using your Meshy credits.')),
+  'Meshy 插件简介应已翻译'
+);
+assert.ok(
+  /[\u4e00-\u9fa5]/.test(runtime.translateString('Create and edit images with Kling Image 4.0, generate Kling 4.0 and Flash videos with supported HDR settings, reuse Elements, and track tasks.')),
+  'Kling AI 4.0 新版简介应已翻译'
+);
+// 验证斜杠命令仍不受误伤
+assert.strictEqual(runtime.translateString('/feedback'), '/feedback');
+assert.strictEqual(runtime.translateString('/plan'), '/plan');
+
 // 5. 验证长描述省略号截断自适应匹配（如图 2 Gemini API 卡片截断场景）
 const truncatedGeminiDesc = 'Build applications and shell workflows with the ...';
 const trTruncated = runtime.translateString(truncatedGeminiDesc);
@@ -329,6 +397,10 @@ assert.ok(mainAssets.mainHookCode.includes('/* __AGY_ZH_MAIN_HOOK_START__ */'));
 assert.ok(mainAssets.mainHookCode.includes('update_runner.vbs'));
 assert.ok(mainAssets.mainHookCode.includes('live_main_hook.json'), '主进程 Hook 应包含 live_main_hook.json 运行态信标');
 assert.ok(mainAssets.mainHookCode.includes('vbscript.dll'), '主进程 Hook 应检测 vbscript.dll 可用性以兼容 Win11 24H2+');
+assert.ok(Array.isArray(mainAssets.staticFileRules['computer/computerTray.js']), '主进程规则应覆盖 2.38 新增模块 computer/computerTray.js');
+assert.ok(Array.isArray(mainAssets.staticFileRules['computer/desktopTrayController.js']), '主进程规则应覆盖 2.38 新增模块 computer/desktopTrayController.js');
+assert.strictEqual(mainAssets.mainDynamicExact['Stop all agents'], '停止所有智能体');
+assert.strictEqual(mainAssets.mainDynamicExact['Review in Hub'], '在主界面查看');
 assert.doesNotThrow(() => new Function(mainAssets.mainHookCode));
 
 // 7. 验证生成的 VBS 脚本 100% 纯 ASCII、动态读取 install_dir.txt（不写死 C 盘路径）、含日志轮转与高敏/低功耗退避、且每个过程首行均有 On Error Resume Next
@@ -383,5 +455,5 @@ assertNoPersonalHardcoding(path.join(ROOT_DIR, 'src'));
 assertNoPersonalHardcoding(path.join(ROOT_DIR, 'locales'));
 
 console.log(
-  `✓ v4.1 全部单元测试与 2.35.0 架构回归校验通过！（签名: ${PATCH_DICT_SIGNATURE}，精确词条: ${Object.keys(runtime.EXACT_TRANSLATIONS).length}，动态正则: ${runtime.REGEX_TRANSLATIONS.length}）`
+  `✓ v4.2 全部单元测试与 2.38.0 架构回归校验通过！（签名: ${PATCH_DICT_SIGNATURE}，精确词条: ${Object.keys(runtime.EXACT_TRANSLATIONS).length}，动态正则: ${runtime.REGEX_TRANSLATIONS.length}）`
 );

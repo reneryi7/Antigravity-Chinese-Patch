@@ -1,11 +1,11 @@
 /**
- * Antigravity 中文汉化补丁 v4.1 - 四源合一全自动英文提取与覆盖率审计器
+ * Antigravity 中文汉化补丁 v4.2 - 四源合一全自动英文提取与覆盖率审计器
  *
  * 同时扫描以下四大文本源（零硬编码本机路径）：
- * 1. Web 前端实时 Bundle：从运行中的 language_server HTTPS 端口（或本地指定 JS）执行词法级 AST 字符串扫描；
+ * 1. Web 前端实时 Bundle：从运行中的 language_server HTTPS 端口执行词法级强 UI 属性 + React createElement 文本子节点 + Provider Settings 全景扫描；
  * 2. 后端内嵌 Mendel 动态配置：自动解析 resources/bin/language_server.exe 内嵌的默认特性 JSON（含界面布局、引导角色、市场货架 Shelves）；
- * 3. Electron 主进程归档：扫描 app.asar(.backup) 内全部 dist/*.js 模块；
- * 4. 插件市场与内置技能缓存：扫描 ~/.gemini/antigravity/{builtin,cache/marketplaces,mcp} 与 ~/.gemini/config/plugins。
+ * 3. Electron 主进程归档：扫描 app.asar(.backup) 内全部 dist/*.js 模块，统计规则命中率并告警失配必需规则；
+ * 4. 插件市场与内置技能缓存：扫描 ~/.gemini/antigravity/{builtin,cache/marketplaces} 与 ~/.gemini/config/plugins（支持 .md frontmatter 与插件元数据）。
  */
 
 'use strict';
@@ -263,6 +263,10 @@ const BRAND_PROPER_NOUNS = new Set([
   'SentinelOne Purple AI', 'Sentry', 'Exabeam Agentic SOC', 'Spacefast', 'Supabase', 'Superpowers',
   'Tavily', 'TestMu AI', 'Trello', 'Unity', 'Vercel', 'VirusTotal', "Why Won't AI", 'Wispr Flow',
   'Wix', 'WordPress', 'Zapier', 'Bigin', 'Zoho CRM', 'Zoho Desk', 'Zoho Projects', 'Zoho Books', 'VS Code',
+  'Harvey', 'Any.do', 'CourtListener', 'Courtroom5', 'CoreWeave Forge Agent Lens', 'Lawve',
+  'Legal Data Hunter', 'LegalQuants', 'Meshy', 'PolicyMate', 'Trellis Law', 'Gemini DemoLab',
+  'Google Chat', 'Google Chrome', 'Google3', 'Antigravity', 'Jetski', 'Flash', 'Flash Lite', 'Pro',
+  'MacOS', 'Windows', 'Linux', 'Gemini Flash Next',
 ]);
 
 function scanLocalSkillsAndPlugins() {
@@ -270,7 +274,6 @@ function scanLocalSkillsAndPlugins() {
   const dirs = [
     path.join(home, '.gemini', 'antigravity', 'builtin'),
     path.join(home, '.gemini', 'antigravity', 'cache', 'marketplaces'),
-    path.join(home, '.gemini', 'antigravity', 'mcp'),
     path.join(home, '.gemini', 'config', 'plugins'),
   ];
   let total = 0;
@@ -310,8 +313,8 @@ function scanLocalSkillsAndPlugins() {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) {
-        if (entry.name !== 'node_modules' && entry.name !== '.git' && entry.name !== 'references') walk(full);
-      } else if (entry.name === 'SKILL.md') {
+        if (entry.name !== 'node_modules' && entry.name !== '.git' && entry.name !== 'references' && entry.name !== 'evals') walk(full);
+      } else if (entry.name.endsWith('.md')) {
         const desc = parseYamlDesc(fs.readFileSync(full, 'utf8'));
         if (desc) checkField(desc);
       } else if (entry.name.endsWith('.json')) {
@@ -420,11 +423,132 @@ function scanFrontendStrongUi(jsContent) {
   return { total: candidates.size, covered, uncovered };
 }
 
+/**
+ * 扫描 React F.createElement(...) 直接渲染的文本子节点与 Provider Settings 定义
+ */
+function scanFrontendReactElements(jsContent) {
+  const childCandidates = new Map();
+  const ceRegex = /\b([A-Za-z0-9_$]+)\.createElement\(/g;
+  let m;
+  while ((m = ceRegex.exec(jsContent)) !== null) {
+    if (m[1] === 'document' || m[1] === 'doc') continue;
+    let i = m.index + m[0].length;
+    const max = Math.min(jsContent.length, i + 10000);
+    let parenDepth = 1;
+    let braceDepth = 0;
+    let bracketDepth = 0;
+    let argIndex = 0;
+
+    const readStr = (p) => {
+      const q = jsContent[p];
+      let j = p + 1;
+      while (j < max) {
+        if (jsContent[j] === '\\') { j += 2; continue; }
+        if (jsContent[j] === q || jsContent[j] === '\n') break;
+        j++;
+      }
+      return { raw: jsContent.slice(p + 1, j), end: j + 1 };
+    };
+
+    const readTpl = (p) => {
+      let j = p + 1;
+      let hasExpr = false;
+      const parts = [];
+      let p0 = j;
+      while (j < max) {
+        const c = jsContent[j];
+        if (c === '\\') { j += 2; continue; }
+        if (c === '$' && jsContent[j + 1] === '{') {
+          hasExpr = true;
+          parts.push(jsContent.slice(p0, j));
+          j += 2;
+          let d = 1;
+          while (j < max && d > 0) {
+            if (jsContent[j] === '\\') { j += 2; continue; }
+            if (jsContent[j] === '"' || jsContent[j] === "'") { j = readStr(j).end; continue; }
+            if (jsContent[j] === '{') d++;
+            else if (jsContent[j] === '}') d--;
+            j++;
+          }
+          parts.push('${X}');
+          p0 = j;
+          continue;
+        }
+        if (c === '`') {
+          parts.push(jsContent.slice(p0, j));
+          return { raw: parts.join(''), hasExpr, end: j + 1 };
+        }
+        j++;
+      }
+      return { raw: '', hasExpr: true, end: j };
+    };
+
+    while (i < max && parenDepth > 0) {
+      const ch = jsContent[i];
+      if (ch === '"' || ch === "'") {
+        const prev = jsContent.slice(Math.max(0, i - 50), i).replace(/\s+/g, ' ');
+        const { raw, end } = readStr(i);
+        if (parenDepth === 1 && braceDepth === 0 && argIndex >= 2 && !/(?:===|!==|==|!=|\.includes\(|\.startsWith\(|\.endsWith\(|case\s+|typeof\s+)\s*$/.test(prev)) {
+          const s = unescapeJsString(raw).replace(/\s+/g, ' ').trim();
+          if (isValidUICandidate(s) && !BRAND_PROPER_NOUNS.has(s) && !childCandidates.has(s)) {
+            childCandidates.set(s, false);
+          }
+        }
+        i = end;
+        continue;
+      }
+      if (ch === '`') {
+        const prev = jsContent.slice(Math.max(0, i - 50), i).replace(/\s+/g, ' ');
+        const { raw, hasExpr, end } = readTpl(i);
+        if (raw && parenDepth === 1 && braceDepth === 0 && argIndex >= 2 && !/(?:===|!==|==|!=)\s*$/.test(prev)) {
+          const s = unescapeJsString(raw).replace(/\s+/g, ' ').trim();
+          if (isValidUICandidate(s) && !BRAND_PROPER_NOUNS.has(s) && !childCandidates.has(s)) {
+            childCandidates.set(s, hasExpr);
+          }
+        }
+        i = end;
+        continue;
+      }
+      if (ch === '(') parenDepth++;
+      else if (ch === ')') parenDepth--;
+      else if (ch === '{') braceDepth++;
+      else if (ch === '}') braceDepth--;
+      else if (ch === '[') bracketDepth++;
+      else if (ch === ']') bracketDepth--;
+      else if (ch === ',' && parenDepth === 1 && braceDepth === 0 && bracketDepth === 0) argIndex++;
+      i++;
+    }
+  }
+
+  let covered = 0;
+  const uncovered = [];
+  for (const [text, isTpl] of childCandidates.entries()) {
+    if (isTranslated(text, isTpl)) covered++;
+    else uncovered.push(isTpl ? `[TPL] ${text}` : text);
+  }
+
+  // 同时审计所有 isProviderSetting 注册设置项的 label 与 description
+  let settingsTotal = 0;
+  const settingsUncovered = [];
+  const settingRe = /\["([^"]+)",\{isProviderSetting:[^}]+\}\]/g;
+  let sm;
+  while ((sm = settingRe.exec(jsContent)) !== null) {
+    settingsTotal++;
+    const lbl = sm[0].match(/label:"([^"]+)"/)?.[1];
+    const desc = sm[0].match(/description:"([^"]+)"/)?.[1];
+    if ((lbl && !isTranslated(unescapeJsString(lbl))) || (desc && !isTranslated(unescapeJsString(desc)))) {
+      settingsUncovered.push(sm[1]);
+    }
+  }
+
+  return { total: childCandidates.size, covered, uncovered, settingsTotal, settingsUncovered };
+}
+
 function scanMainProcessAsar(asarPath) {
   if (!asarPath || !fs.existsSync(asarPath)) return null;
   const buf = fs.readFileSync(asarPath);
   const { header, dataOffset } = parseAsarBuffer(buf, asarPath);
-  const files = [];
+  const files = new Map();
 
   function walkTree(node, prefix = '') {
     for (const [name, child] of Object.entries(node.files || {})) {
@@ -432,25 +556,28 @@ function scanMainProcessAsar(asarPath) {
       if (child.files) walkTree(child, rel);
       else if (rel.startsWith('dist/') && rel.endsWith('.js') && !rel.includes('__mocks__') && !child.unpacked) {
         const off = dataOffset + Number(child.offset || 0);
-        files.push({ rel, raw: buf.subarray(off, off + child.size).toString('utf8') });
+        files.set(rel.replace(/^dist\//, ''), buf.subarray(off, off + child.size).toString('utf8'));
       }
     }
   }
   walkTree(header);
 
   let appliedTotal = 0;
-  for (const { rel, raw } of files) {
-    const key = rel.replace(/^dist\//, '');
-    const rules = mainAssets.staticFileRules[key] || [];
+  const brokenRequired = [];
+  for (const [key, rules] of Object.entries(mainAssets.staticFileRules)) {
+    const raw = files.get(key);
+    if (!raw) continue;
     let patched = raw;
     for (const r of rules) {
       if (r && r.original && patched.includes(r.original)) {
         patched = patched.split(r.original).join(r.translated);
         appliedTotal++;
+      } else if (r && !r.optional) {
+        brokenRequired.push(`${key}: ${String(r.original).slice(0, 60)}`);
       }
     }
   }
-  return { moduleCount: files.length, appliedTotal };
+  return { moduleCount: files.size, appliedTotal, brokenRequired };
 }
 
 async function fetchActiveMainJs() {
@@ -482,17 +609,21 @@ async function fetchActiveMainJs() {
 }
 
 async function main() {
+  const verbose = process.argv.includes('--verbose');
   const agDir = resolveAntigravityDir({ allowInteractivePrompt: false, persist: false });
   const paths = getClientPaths(agDir);
 
-  console.log('='.repeat(68));
-  console.log('  Antigravity v4.1 四源合一英文词条覆盖率审计报告');
-  console.log('='.repeat(68));
+  console.log('='.repeat(72));
+  console.log('  Antigravity v4.2 四源合一英文词条覆盖率审计报告');
+  console.log('='.repeat(72));
 
   const skillStats = scanLocalSkillsAndPlugins();
   console.log(
     `[1/4 插件市场 & 技能元数据] 扫描 ${skillStats.total} 项，已覆盖 ${skillStats.total - skillStats.uncovered.length} 项 (未覆盖: ${skillStats.uncovered.length})`
   );
+  if (verbose && skillStats.uncovered.length) {
+    console.log('     未覆盖样本:', skillStats.uncovered.slice(0, 10));
+  }
 
   const mendelStats = scanLanguageServerMendel(paths.lsExeV2);
   if (mendelStats) {
@@ -508,6 +639,17 @@ async function main() {
     console.log(
       `[3/4 实时前端强 UI 属性]    扫描 ${feStats.total} 项，已覆盖 ${feStats.covered} 项 (${pct}%)`
     );
+    const ceStats = scanFrontendReactElements(jsContent);
+    const cePct = ceStats.total ? ((ceStats.covered / ceStats.total) * 100).toFixed(1) : '100.0';
+    console.log(
+      `     React createElement节点 扫描 ${ceStats.total} 项，已覆盖 ${ceStats.covered} 项 (${cePct}%)`
+    );
+    console.log(
+      `     Provider 设置项完整性  扫描 ${ceStats.settingsTotal} 项，已覆盖 ${ceStats.settingsTotal - ceStats.settingsUncovered.length} 项 (未覆盖: ${ceStats.settingsUncovered.length})`
+    );
+    if (verbose && ceStats.uncovered.length) {
+      console.log('     React 未覆盖样本:', ceStats.uncovered.slice(0, 15));
+    }
   } else {
     console.log('[3/4 实时前端强 UI 属性]    客户端未运行，跳过实时 HTTPS 拉取');
   }
@@ -516,10 +658,13 @@ async function main() {
   const asarStats = scanMainProcessAsar(asarTarget);
   if (asarStats) {
     console.log(
-      `[4/4 Electron 主进程 ASAR]  扫描 ${asarStats.moduleCount} 个 dist/*.js 模块，命中 ${asarStats.appliedTotal} 条静态翻译`
+      `[4/4 Electron 主进程 ASAR]  扫描 ${asarStats.moduleCount} 个 dist/*.js 模块，命中 ${asarStats.appliedTotal} 条静态翻译 (失配必需规则: ${asarStats.brokenRequired.length})`
     );
+    if (asarStats.brokenRequired.length) {
+      console.log('     ⚠ 失配必需规则:', asarStats.brokenRequired);
+    }
   }
-  console.log('='.repeat(68));
+  console.log('='.repeat(72));
 }
 
 if (require.main === module) {
@@ -534,5 +679,6 @@ module.exports = {
   scanLocalSkillsAndPlugins,
   scanLanguageServerMendel,
   scanFrontendStrongUi,
+  scanFrontendReactElements,
   scanMainProcessAsar,
 };

@@ -1,5 +1,5 @@
 /**
- * Antigravity 中文汉化补丁 v4.1 - 零外部依赖内存级词库编译器
+ * Antigravity 中文汉化补丁 v4.2 - 零外部依赖内存级词库编译器
  *
  * 职责：
  * 1. 读取 locales/zh-CN/ 下的分类 JSON 词库与动态规则模块；
@@ -15,7 +15,7 @@ const { initAntigravityZhRuntime } = require('./runtime/engine-template.js');
 const { buildMainProcessHookCode } = require('./runtime/main-hook-template.js');
 const { PRELOAD_IPC_SNIPPET } = require('./runtime/preload-ipc-snippet.js');
 
-const PATCH_VERSION = '4.1.1';
+const PATCH_VERSION = '4.2.0';
 const TARGET_AGY_VERSION = '2.38.0';
 const PATCH_DICT_SIGNATURE = `v${PATCH_VERSION}-${TARGET_AGY_VERSION}`;
 

@@ -361,6 +361,32 @@ function initAntigravityZhRuntime(BUNDLE_DATA) {
     'and add it again.',
   ]);
   const CTX_AGENT_MODEL_TRIGGERS = new Set(['Agent:', '. Change it in the model menu.']);
+  const CTX_BYOK_AI_STUDIO_TRIGGERS = new Set([
+    'Add',
+    'your Google AI Studio key',
+    'to use Gemini models at API pricing for chats on this computer.',
+  ]);
+  const CTX_BANKED_RESET_TRIGGERS = new Set([
+    'This will restore your',
+    'back to 100% using your',
+    'soonest-expiring banked reset',
+    'banked reset',
+    '(',
+    '). You will have',
+    'no banked resets',
+    'remaining afterwards.',
+    'You have',
+    'You have a banked reset',
+    '— use it now to restore 100%.',
+  ]);
+  const CTX_INLINE_238_TRIGGERS = new Set([
+    'Opened from',
+    '— edits here update the single shared list.',
+    'spawned from',
+    'Open',
+    'the app',
+    'to approve or take over.',
+  ]);
 
   function applyContextualMap(node, text, contextElement, map, cleanLeadingWhitespaceKey) {
     if (!contextElement || !hasOwn.call(map, text)) return false;
@@ -540,6 +566,71 @@ function initAntigravityZhRuntime(BUNDLE_DATA) {
         applyContextualMap(node, text, agentModelHintContext, {
           'Agent:': '智能体：',
           '. Change it in the model menu.': '。可在模型菜单中更改。',
+        })
+      ) {
+        return true;
+      }
+    }
+
+    // 2.38.0 BYOK Google AI Studio 混合内联句
+    if (CTX_BYOK_AI_STUDIO_TRIGGERS.has(text)) {
+      const byokCtx = findContextElement(
+        node,
+        'i18nByokAiStudio',
+        /(?:Add\s+your Google AI Studio key\s+to use Gemini models at API pricing|添加\s*您的 Google AI Studio 密钥)/i
+      );
+      if (
+        applyContextualMap(node, text, byokCtx, {
+          'Add': '添加 ',
+          'your Google AI Studio key': '您的 Google AI Studio 密钥',
+          'to use Gemini models at API pricing for chats on this computer.': '，即可在此电脑上按 API 计费使用 Gemini 模型进行对话。',
+        })
+      ) {
+        return true;
+      }
+    }
+
+    // 2.38.0 Banked Resets 储备重置额度混合内联句
+    if (CTX_BANKED_RESET_TRIGGERS.has(text)) {
+      const bankedCtx = findContextElement(
+        node,
+        'i18nBankedReset',
+        /(?:This will restore your .+ back to 100% using your|use it now to restore 100%\.|这将使用您的|立即使用以恢复至 100%)/i
+      );
+      if (
+        applyContextualMap(node, text, bankedCtx, {
+          'This will restore your': '这将把您的 ',
+          'back to 100% using your': ' 恢复至 100%，消耗您的',
+          'soonest-expiring banked reset': '最早过期的储备重置额度',
+          'banked reset': '储备重置额度',
+          '(': '（',
+          '). You will have': '）。使用后您还将剩余 ',
+          'no banked resets': '0 次储备重置额度',
+          'remaining afterwards.': '。',
+          'You have': '您拥有 ',
+          'You have a banked reset': '您有一笔储备重置额度',
+          '— use it now to restore 100%.': ' — 立即使用以恢复至 100%。',
+        })
+      ) {
+        return true;
+      }
+    }
+
+    // 2.38.0 已批准站点共享来源 / Feeds Worker 派生 / 敏感操作接管内联句
+    if (CTX_INLINE_238_TRIGGERS.has(text)) {
+      const inline238Ctx = findContextElement(
+        node,
+        'i18nInline238',
+        /(?:Opened from .+ edits here update the single shared list\.|spawned from .+|to approve or take over\.|打开来源：|派生自|以批准或接管。)/i
+      );
+      if (
+        applyContextualMap(node, text, inline238Ctx, {
+          'Opened from': '打开来源：',
+          '— edits here update the single shared list.': ' — 此处的修改会同步更新同一份共享列表。',
+          'spawned from': ' 派生自 ',
+          'Open': '打开 ',
+          'the app': '该应用',
+          'to approve or take over.': ' 以批准或接管。',
         })
       ) {
         return true;
@@ -873,7 +964,7 @@ function initAntigravityZhRuntime(BUNDLE_DATA) {
       const fullNormalized = String(element.textContent || '').replace(/\s+/g, ' ').trim();
       const skipAdjacentRunMerge =
         fullNormalized &&
-        /(?:Permanently delete .+ including \d+ active|Also includes (?:Global Permissions|global settings) when working|This project was created for (?:the .+ |an )automation\.|Learn more about\s+(?:Default|Full machine|Turbo mode|Inherit Global|Custom)|Plugins are packaged collections of skills|let advertisers influence what .+ says\.|To use another account, add it in the|To add another account, go to the|open macOS Privacy & Security\.|In System Settings,\s*(?:turn on|click \+)|Controls the actions the agent can take\.\s*Modified in\s+\d+\s+projects?)/i.test(
+        /(?:Permanently delete .+ including \d+ active|Also includes (?:Global Permissions|global settings) when working|This project was created for (?:the .+ |an )automation\.|Learn more about\s+(?:Default|Full machine|Turbo mode|Inherit Global|Custom)|Plugins are packaged collections of skills|let advertisers influence what .+ says\.|To use another account, add it in the|To add another account, go to the|open macOS Privacy & Security\.|In System Settings,\s*(?:turn on|click \+)|Controls the actions the agent can take\.\s*Modified in\s+\d+\s+projects?|Add\s+your Google AI Studio key\s+to use Gemini models|This will restore your .+ back to 100% using your|use it now to restore 100%\.|Opened from .+ edits here update the single shared list\.|to approve or take over\.)/i.test(
           fullNormalized
         );
       if (!skipAdjacentRunMerge) {

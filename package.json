@@ -1,7 +1,7 @@
 {
   "name": "antigravity-chinese-patch",
-  "version": "4.1.1",
-  "description": "Google Antigravity 桌面客户端全量中文汉化补丁 (v4.1.1 全面适配 Antigravity 2.38.0+ 与手动安装包更新无感自愈)",
+  "version": "4.2.0",
+  "description": "Google Antigravity 桌面客户端全量中文汉化补丁 (v4.2.0 深度适配 Antigravity 2.38.0+ 全量新界面、118 款市场扩展子技能与手动安装包更新无感自愈)",
   "main": "src/cli.js",
   "bin": {
     "antigravity-zh-patch": "src/cli.js"

@@ -1,6 +1,6 @@
 /**
- * Antigravity 中文汉化补丁 v4.0 - Electron 主进程静态与动态翻译词表
- * 全面适配 Antigravity 2.12.x ~ 2.35.0+
+ * Antigravity 中文汉化补丁 v4.2 - Electron 主进程静态与动态翻译词表
+ * 全面适配 Antigravity 2.12.x ~ 2.38.0+
  */
 
 'use strict';
@@ -658,6 +658,76 @@ const STATIC_FILE_RULES = {
       "original": "<div class=\"buttons\"><button id=\"cancel\" class=\"secondary\">Cancel</button><button id=\"continue\" class=\"primary\">Continue</button></div>",
       "translated": "<div class=\"buttons\"><button id=\"cancel\" class=\"secondary\">取消</button><button id=\"continue\" class=\"primary\">继续</button></div>",
       "optional": true
+    },
+    {
+      "original": "(who) => (isAccount(who) ? ['Password', who] : undefined),",
+      "translated": "(who) => (isAccount(who) ? ['密码', who] : undefined),",
+      "optional": true
+    },
+    {
+      "original": "(who) => (isAccount(who) ? ['Current password', who] : undefined),",
+      "translated": "(who) => (isAccount(who) ? ['当前密码', who] : undefined),",
+      "optional": true
+    },
+    {
+      "original": "(who) => (isAccount(who) ? ['New password', who] : undefined),",
+      "translated": "(who) => (isAccount(who) ? ['新密码', who] : undefined),",
+      "optional": true
+    },
+    {
+      "original": "(who) => (isAccount(who) ? ['Confirm new password', who] : undefined),",
+      "translated": "(who) => (isAccount(who) ? ['确认新密码', who] : undefined),",
+      "optional": true
+    },
+    {
+      "original": "[\"Enter passphrase for key '\", \"':\", (key) => ['Passphrase', baseName(key)]],",
+      "translated": "[\"Enter passphrase for key '\", \"':\", (key) => ['密钥口令', baseName(key)]],",
+      "optional": true
+    },
+    {
+      "original": "? `Trust ${hostName(host.split(' (')[0])}?`",
+      "translated": "? `确认信任主机 ${hostName(host.split(' (')[0])} 吗？`",
+      "optional": true
+    },
+    {
+      "original": "? `Connect to ${hostName(host)} anyway?`",
+      "translated": "? `仍然连接到 ${hostName(host)} 吗？`",
+      "optional": true
+    },
+    {
+      "original": "return 'Accept updated host keys?';",
+      "translated": "return '接受更新后的主机密钥吗？';",
+      "optional": true
+    },
+    {
+      "original": "return key ? `Add ${baseName(key.split(' (')[0])} to ssh-agent?` : undefined;",
+      "translated": "return key ? `将 ${baseName(key.split(' (')[0])} 添加到 ssh-agent 吗？` : undefined;",
+      "optional": true
+    },
+    {
+      "original": "return `Question from ${who}`;",
+      "translated": "return `来自 ${who} 的确认请求`;",
+      "optional": true
+    },
+    {
+      "original": "return `Verification code for ${who}`;",
+      "translated": "return `${who} 的验证码`;",
+      "optional": true
+    },
+    {
+      "original": "return `Password for ${who}`;",
+      "translated": "return `${who} 的密码`;",
+      "optional": true
+    },
+    {
+      "original": "return /\\bpin\\b/i.test(text) ? `PIN for ${who}` : `Sign in to ${who}`;",
+      "translated": "return /\\bpin\\b/i.test(text) ? `${who} 的 PIN 码` : `登录到 ${who}`;",
+      "optional": true
+    },
+    {
+      "original": "? `${asked[0]} for ${hostPromptsMarked ? asked[1] : label}`",
+      "translated": "? `${hostPromptsMarked ? asked[1] : label} 的${asked[0]}`",
+      "optional": true
     }
   ],
   "remote/sshPromptPreload.js": [
@@ -804,6 +874,116 @@ const STATIC_FILE_RULES = {
       "original": "buttons: ['Restart', 'Later'],",
       "translated": "buttons: ['立即重启', '稍后'],",
       "optional": true
+    },
+    {
+      "original": "detail: 'Agents running on this host will stop and its window will close. ' +\n                        'The server starts again the next time you connect.',",
+      "translated": "detail: '此主机上正在运行的智能体将停止，其窗口也将关闭。' +\n                        '下次连接时服务器会自动重新启动。',",
+      "optional": true
+    },
+    {
+      "original": "title: 'Choose another SSH config file',",
+      "translated": "title: '选择其他 SSH 配置文件',",
+      "optional": true
+    },
+    {
+      "original": "buttons: ['Choose Another File…', 'Cancel'],",
+      "translated": "buttons: ['选择其他文件…', '取消'],",
+      "optional": true
+    },
+    {
+      "original": "message: `${name} can't be the SSH config file`,",
+      "translated": "message: `${name} 不能作为 SSH 配置文件`,",
+      "optional": true
+    },
+    {
+      "original": "`${entry.label} didn't answer after this computer woke up.`",
+      "translated": "`此电脑唤醒后，${entry.label} 未响应。`",
+      "optional": true
+    },
+    {
+      "original": "title: 'Could not restart the SSH server',",
+      "translated": "title: '无法重启 SSH 服务器',",
+      "optional": true
+    },
+    {
+      "original": "message: `${entry.label} still runs Antigravity server ${running}.`,",
+      "translated": "message: `${entry.label} 仍在运行 Antigravity 服务器 ${running}。`,",
+      "optional": true
+    },
+    {
+      "original": "message: `Allow ${label} to use your microphone?`,",
+      "translated": "message: `允许 ${label} 使用您的麦克风吗？`,",
+      "optional": true
+    },
+    {
+      "original": "detail: `The page in this window comes from ${label}. If you allow it, that ` +\n                \"host can use this computer's microphone for voice whenever one of \" +\n                'its windows is open. Antigravity asks again after you quit it.',",
+      "translated": "detail: `此窗口中的页面来自 ${label}。如果允许，只要其任一窗口处于打开状态，` +\n                '该主机就可以使用本机的麦克风进行语音交互。退出 Antigravity 后将重新询问。',",
+      "optional": true
+    },
+    {
+      "original": "? `Workforce pool: ${names[1]}  Provider: ${names[2]}`",
+      "translated": "? `工作负载池：${names[1]}  身份提供方：${names[2]}`",
+      "optional": true
+    },
+    {
+      "original": ": `Identity provider: ${provider}`),",
+      "translated": ": `身份提供方：${provider}`),",
+      "optional": true
+    },
+    {
+      "original": "message: `Finish this sign-in on ${entry.label}?`,",
+      "translated": "message: `要在 ${entry.label} 上完成此登录吗？`,",
+      "optional": true
+    },
+    {
+      "original": "detail: `Continue only if you just chose to sign in from the ${entry.label} ` +\n                'window. Your browser opens the sign-in page; once you sign in, ' +\n                `${entry.label} gets access to that account.\\n` +\n                `Sign-in page: ${(0, types_1.sanitizeRemoteText)(new URL(origin).host, 200)}`,",
+      "translated": "detail: `仅在您刚刚确实选择从 ${entry.label} 窗口发起登录时才继续。` +\n                '您的浏览器将打开登录页面；登录完成后，' +\n                `${entry.label} 将获得该账户的访问权限。\\n` +\n                `登录页面：${(0, types_1.sanitizeRemoteText)(new URL(origin).host, 200)}`,",
+      "optional": true
+    },
+    {
+      "original": "? `This window's Antigravity server runs on ${host}, another machine that shares your home directory.`",
+      "translated": "? `此窗口对应的 Antigravity 服务器运行在共享同一主目录的另一台机器 ${host} 上。`",
+      "optional": true
+    },
+    {
+      "original": "? `Your Antigravity server runs on ${host}, another machine that shares your home directory.`",
+      "translated": "? `您的 Antigravity 服务器运行在共享同一主目录的另一台机器 ${host} 上。`",
+      "optional": true
+    },
+    {
+      "original": ": `${host}, another machine that shares your home directory, started your Antigravity server.`,",
+      "translated": ": `共享同一主目录的另一台机器 ${host} 已启动了您的 Antigravity 服务器。`,",
+      "optional": true
+    },
+    {
+      "original": "? `${label} reached ${here} this time. Cancel and reconnect to try again for ${host}, or take over to stop the server on ${host}, and its agents, and run it on ${here} instead.`",
+      "translated": "? `本次 ${label} 连接到了 ${here}。您可以取消并重连以重新尝试连接 ${host}，或选择“接管服务”以停止 ${host} 上的服务器及其智能体，并改为在 ${here} 上运行。`",
+      "optional": true
+    },
+    {
+      "original": "? `${label} reached ${here}. Take over to stop the server on ${host}, and its agents, and run it on ${here} instead. To keep it running, connect to ${host}.`",
+      "translated": "? `${label} 连接到了 ${here}。选择“接管服务”将停止 ${host} 上的服务器及其智能体，并改在 ${here} 上运行；如需保持其继续运行，请直接连接到 ${host}。`",
+      "optional": true
+    },
+    {
+      "original": ": `${label} reached ${here}. Take over only if that server no longer runs, for example if ${host} was shut down or replaced: if it still runs, both servers would write the same files. To check, connect to ${host}.`,",
+      "translated": ": `${label} 连接到了 ${here}。仅在确认原服务器已停止运行（例如 ${host} 已关机或被替换）时才应接管，否则两台服务器会同时写入相同文件。如需确认，请先连接到 ${host}。`,",
+      "optional": true
+    },
+    {
+      "original": "const what = terminals === 0 ? 'agent or task' : 'agent, task or terminal';",
+      "translated": "const what = terminals === 0 ? '智能体或任务' : '智能体、任务或终端';",
+      "optional": true
+    },
+    {
+      "original": "message: `${label} is running server ${running}; this app is ${expected}. Restart the server now?`,",
+      "translated": "message: `${label} 当前运行服务器版本 ${running}，本客户端版本为 ${expected}。是否立即重启服务器？`,",
+      "optional": true
+    },
+    {
+      "original": "detail: `Any ${what} still running on it stops. The server starts again with this app's version.`,",
+      "translated": "detail: `主机上仍在运行的任何${what}都将被停止，随后服务器将以当前客户端版本重新启动。`,",
+      "optional": true
     }
   ],
   "remote/sshArgs.js": [
@@ -876,6 +1056,46 @@ const STATIC_FILE_RULES = {
       "original": "return 'Another host that shares your home directory runs the Antigravity server. Connect to that host, or connect again and choose Take Over.';",
       "translated": "return '共享同一主目录的另一台主机正在运行 Antigravity 服务器。请改为连接该主机，或重新连接并选择“接管服务”。';",
       "optional": true
+    },
+    {
+      "original": "return `Couldn't connect to the SSH host (${String(code)}).`;",
+      "translated": "return `无法连接到 SSH 主机（${String(code)}）。`;",
+      "optional": true
+    },
+    {
+      "original": "yes: 'SSH authentication failed. Check your password, code or keys, then try again.',",
+      "translated": "yes: 'SSH 身份验证失败。请检查您的密码、验证码或密钥，然后重试。',",
+      "optional": true
+    },
+    {
+      "original": "onReconnect: 'SSH authentication failed. Click Reconnect to sign in again.',",
+      "translated": "onReconnect: 'SSH 身份验证失败。请点击“重新连接”以再次登录。',",
+      "optional": true
+    },
+    {
+      "original": "return \"That SSH host isn't valid. Enter an alias from your SSH config or a host like user@host or user@host:2222.\";",
+      "translated": "return '该 SSH 主机格式无效。请输入 SSH 配置中的主机别名，或类似 user@host、user@host:2222 的地址。';",
+      "optional": true
+    },
+    {
+      "original": "? \"The host's SSH key is unknown or has changed. Save it with ssh in a terminal. If it changed, ask the host's owner first: the connection may be intercepted.\"",
+      "translated": "? '该主机的 SSH 密钥未知或已变更。请在终端中使用 ssh 保存该密钥；如密钥发生变更，请先向主机管理员核实，以防连接被中间人拦截。'",
+      "optional": true
+    },
+    {
+      "original": ": \"The host's SSH key has changed or isn't trusted. If it changed, ask the host's owner first: the connection may be intercepted.\";",
+      "translated": ": '该主机的 SSH 密钥已变更或未受信任。如密钥发生变更，请先向主机管理员核实，以防连接被中间人拦截。';",
+      "optional": true
+    },
+    {
+      "original": "return \"SSH can't use your SSH config file. Fix the problem ssh reports, or choose another config file.\";",
+      "translated": "return 'SSH 无法使用您的 SSH 配置文件。请修复 ssh 报告的问题，或选择其他配置文件。';",
+      "optional": true
+    },
+    {
+      "original": "return `The SSH host isn't supported. ${exports.LINUX_HOST_NEEDED} Windows and macOS hosts aren't supported yet.`;",
+      "translated": "return `不支持该 SSH 主机。${exports.LINUX_HOST_NEEDED}暂不支持 Windows 和 macOS 主机。`;",
+      "optional": true
     }
   ],
   "remote/sshBridge.js": [
@@ -915,6 +1135,31 @@ const STATIC_FILE_RULES = {
       "original": "'Sign in again from Antigravity.'",
       "translated": "'请返回 Antigravity 重新发起登录。'",
       "optional": true
+    },
+    {
+      "original": "'You can close this tab and return to Antigravity.'",
+      "translated": "'您可以关闭此标签页并返回 Antigravity。'",
+      "optional": true
+    },
+    {
+      "original": "const host = escapeHtml(opts.hostLabel ?? 'the SSH host');",
+      "translated": "const host = escapeHtml(opts.hostLabel ?? '该 SSH 主机');",
+      "optional": true
+    },
+    {
+      "original": "`Antigravity couldn't reach ${host} to finish signing in. `",
+      "translated": "`Antigravity 无法访问 ${host} 以完成登录。`",
+      "optional": true
+    },
+    {
+      "original": "'This sign-in came back from another server than the sign-in page you ' +\n        `agreed to, so Antigravity didn't pass it on to ${host}.`",
+      "translated": "'此登录回调来自与您确认的登录页面不同的服务器，' +\n        `因此 Antigravity 未将其转发给 ${host}。`",
+      "optional": true
+    },
+    {
+      "original": "`Antigravity on ${host} couldn't finish signing in (HTTP ${status}). `",
+      "translated": "`${host} 上的 Antigravity 无法完成登录（HTTP ${status}）。`",
+      "optional": true
     }
   ],
   "desktopHost/pairing.js": [
@@ -928,6 +1173,40 @@ const STATIC_FILE_RULES = {
     {
       "original": "return `Agent: ${clean}`;",
       "translated": "return `智能体：${clean}`;",
+      "optional": true
+    },
+    {
+      "original": "return `Agent: ${label}`;",
+      "translated": "return `智能体：${label}`;",
+      "optional": true
+    }
+  ],
+  "computer/computerTray.js": [
+    {
+      "original": "? 'An agent needs your confirmation'\n                    : 'An agent needs your permission',",
+      "translated": "? '有智能体需要您确认操作'\n                    : '有智能体需要您授予权限',",
+      "optional": true
+    }
+  ],
+  "computer/desktopTrayController.js": [
+    {
+      "original": "const STATUS_TEXT = {\n    needs_confirmation: 'Needs confirmation',\n    needs_permission: 'Needs permission',\n    in_control: \"You're in control\",\n    working: 'Working',\n};",
+      "translated": "const STATUS_TEXT = {\n    needs_confirmation: '等待确认',\n    needs_permission: '等待授权',\n    in_control: '已由您接管',\n    working: '运行中',\n};",
+      "optional": true
+    },
+    {
+      "original": "items.push({ label: 'Review in Hub', click: () => a.review(r) });",
+      "translated": "items.push({ label: '在主界面查看', click: () => a.review(r) });",
+      "optional": true
+    },
+    {
+      "original": "label: r.status === 'needs_confirmation' ? 'Deny && Stop' : 'Stop',",
+      "translated": "label: r.status === 'needs_confirmation' ? '拒绝并停止' : '停止',",
+      "optional": true
+    },
+    {
+      "original": "{ id: exports.TRAY_STOP_ALL_ID, label: 'Stop all agents', click: () => a.stopAll() },",
+      "translated": "{ id: exports.TRAY_STOP_ALL_ID, label: '停止所有智能体', click: () => a.stopAll() },",
       "optional": true
     }
   ]
@@ -1072,7 +1351,17 @@ const MAIN_DYNAMIC_EXACT = {
   "Touch your security key": "请轻触您的安全密钥",
   "Microphone access": "麦克风访问权限",
   "Shared home directory": "检测到共享主目录",
-  "Accept updated host keys?": "接受更新后的主机密钥吗？"
+  "Accept updated host keys?": "接受更新后的主机密钥吗？",
+  "Review in Hub": "在主界面查看",
+  "Stop all agents": "停止所有智能体",
+  "Deny && Stop": "拒绝并停止",
+  "Deny & Stop": "拒绝并停止",
+  "Stop": "停止",
+  "Needs confirmation": "等待确认",
+  "Needs permission": "等待授权",
+  "You're in control": "已由您接管",
+  "An agent needs your confirmation": "有智能体需要您确认操作",
+  "An agent needs your permission": "有智能体需要您授予权限"
 };
 
 const ROLE_LABELS = {
