@@ -17,6 +17,7 @@ const {
   ROAMING_APPDATA,
   STATE_FILE_PATH,
   GUARDIAN_STATE_FILE_PATH,
+  FINGERPRINT_STATE_FILE_PATH,
   CACHED_FRONTEND_SCRIPT_PATH,
   EXIT_CODE_NEED_ELEVATION,
   ensurePatchDataDir,
@@ -37,6 +38,7 @@ const {
   stripExistingPatchBlocks,
   collectUnpackedFiles,
   writePatchedAsarInMemory,
+  writePatchedAsarAtomically,
 } = require('./asar.js');
 const { hotInjectZhToRunningWindows } = require('./cdp.js');
 const {
@@ -47,6 +49,7 @@ const {
 } = require('../compiler.js');
 const {
   isAntigravityRunning,
+  inspectLiveAntigravityState,
   ensureDirectoryJunction,
   syncDirectoryToJunctionTarget,
   getDirectoryLinkInfo,
@@ -78,8 +81,10 @@ function recordPatchedState(clientPaths) {
     const stat = ofs.statSync(clientPaths.asarPath);
     ensurePatchDataDir();
     const sizeStr = `${stat.size}`;
+    const fpStr = `${stat.size}|${Math.floor(stat.mtimeMs || 0)}`;
     ofs.writeFileSync(STATE_FILE_PATH, sizeStr, 'utf8');
     ofs.writeFileSync(GUARDIAN_STATE_FILE_PATH, sizeStr, 'utf8');
+    ofs.writeFileSync(FINGERPRINT_STATE_FILE_PATH, fpStr, 'utf8');
   } catch {}
 }
 
@@ -89,6 +94,9 @@ function recordPatchedState(clientPaths) {
  * 普通用户机器上不存在时静默返回 false，不产生任何日志或副作用。
  */
 function reapplyCompanionExtensionsIfPresent(antigravityDir) {
+  if (process.env.ANTIGRAVITY_COMPANION_CALL === '1') {
+    return false;
+  }
   return withPatchTxnLock(() => {
     try {
       const companionDirs = [];
@@ -110,18 +118,26 @@ function reapplyCompanionExtensionsIfPresent(antigravityDir) {
             if (compCore && typeof compCore.injectHarnessIntoAsar === 'function' && jsFiles.length > 0) {
               const extCode = ofs.readFileSync(path.join(compDir, jsFiles[0]), 'utf8');
               const agPaths = typeof compCore.getAgPaths === 'function' ? compCore.getAgPaths(antigravityDir) : undefined;
-              const injectRes = compCore.injectHarnessIntoAsar(extCode, agPaths);
+              const injectRes = compCore.injectHarnessIntoAsar(extCode, agPaths, {
+                skipJunctionSync: true,
+                auditSource: '汉化补丁协同'
+              });
               if (injectRes && injectRes.asarSize) {
                 const sizeStr = String(injectRes.asarSize);
+                const stat = ofs.existsSync(path.join(antigravityDir, 'resources', 'app.asar'))
+                  ? ofs.statSync(path.join(antigravityDir, 'resources', 'app.asar'))
+                  : null;
+                const fpStr = stat ? `${stat.size}|${Math.floor(stat.mtimeMs || 0)}` : '';
                 try {
                   ofs.writeFileSync(path.join(compDir, 'patched_state.txt'), sizeStr, 'utf8');
                   ofs.writeFileSync(path.join(compDir, 'guardian_state.txt'), sizeStr, 'utf8');
                   ofs.writeFileSync(STATE_FILE_PATH, sizeStr, 'utf8');
                   ofs.writeFileSync(GUARDIAN_STATE_FILE_PATH, sizeStr, 'utf8');
+                  if (fpStr) {
+                    ofs.writeFileSync(path.join(compDir, 'patched_fingerprint.txt'), fpStr, 'utf8');
+                    ofs.writeFileSync(FINGERPRINT_STATE_FILE_PATH, fpStr, 'utf8');
+                  }
                 } catch {}
-              }
-              if (typeof compCore.syncPatchedResourcesToJunctionTarget === 'function') {
-                try { compCore.syncPatchedResourcesToJunctionTarget(agPaths); } catch {}
               }
               appliedAny = true;
               continue;
@@ -133,7 +149,12 @@ function reapplyCompanionExtensionsIfPresent(antigravityDir) {
         if (ofs.existsSync(compDaemon)) {
           spawnSync(process.execPath, [compDaemon, '--offline-update'], {
             cwd: compDir,
-            env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', ANTIGRAVITY_PATCH_NO_PAUSE: '1' },
+            env: {
+              ...process.env,
+              ELECTRON_RUN_AS_NODE: '1',
+              ANTIGRAVITY_PATCH_NO_PAUSE: '1',
+              ANTIGRAVITY_COMPANION_CALL: '1',
+            },
             windowsHide: true,
             timeout: 20000,
           });
@@ -180,14 +201,11 @@ async function installPatch(options = {}) {
   });
   const paths = getClientPaths(antigravityDir);
 
-  if (!dryRun) {
+  // Patch-First：仅在安装目录丢失导致找不到 app.asar 时才提前恢复软链接；有文件时延后到补丁落盘后再处理联接，避免 4~5 秒跨盘拷贝拖延抢跑！
+  if (!dryRun && !ofs.existsSync(paths.asarPath)) {
     const juncRes = ensureDirectoryJunction(antigravityDir, explicitJunctionTarget, { allowLiveEvict: true });
-    if (juncRes.status === 'already_junction') {
-      console.log(`✓ 检测到本地目录软链接: ${antigravityDir} -> ${juncRes.target}`);
-    } else if (juncRes.status === 'repaired') {
-      console.log(`✓ 已自动恢复本地目录软链接 (${juncRes.mode || 'auto'}): ${antigravityDir} -> ${juncRes.target}`);
-    } else if (juncRes.status === 'deferred_to_daemon') {
-      console.log(`ℹ 已同步软链接目标镜像: ${juncRes.target}（待客户端关闭后将自动恢复软链接）`);
+    if (juncRes.status === 'repaired') {
+      console.log(`✓ 已自动恢复缺失的本地目录软链接 (${juncRes.mode || 'auto'}): ${antigravityDir} -> ${juncRes.target}`);
     }
   }
 
@@ -431,28 +449,12 @@ ${ZH_PRELOAD_MARKER_END}\n`;
     buildResult = writePatchedAsarInMemory(sourceAsarBuf, sourceParsed, patchedFiles, null);
   } else {
     withPatchTxnLock(() => {
-      let renamed = false;
-      if (ofs.existsSync(paths.asarPath)) {
-        try {
-          if (ofs.existsSync(paths.asarPath + '.old')) ofs.unlinkSync(paths.asarPath + '.old');
-          ofs.renameSync(paths.asarPath, paths.asarPath + '.old');
-          renamed = true;
-        } catch {}
-      }
-
       try {
-        buildResult = writePatchedAsarInMemory(sourceAsarBuf, sourceParsed, patchedFiles, paths.asarPath);
-        if (renamed) {
-          try { ofs.unlinkSync(paths.asarPath + '.old'); } catch {}
-        }
+        buildResult = writePatchedAsarAtomically(sourceAsarBuf, sourceParsed, patchedFiles, paths.asarPath);
       } catch (err) {
         console.error(`✗ 写入 ASAR 失败: ${err.message}`);
-        if (renamed && ofs.existsSync(paths.asarPath + '.old')) {
-          try { ofs.renameSync(paths.asarPath + '.old', paths.asarPath); } catch {
-            if (ofs.existsSync(paths.asarBackupPath)) ofs.copyFileSync(paths.asarBackupPath, paths.asarPath);
-          }
-        } else if (ofs.existsSync(paths.asarBackupPath)) {
-          ofs.copyFileSync(paths.asarBackupPath, paths.asarPath);
+        if (!ofs.existsSync(paths.asarPath) && ofs.existsSync(paths.asarBackupPath)) {
+          try { ofs.copyFileSync(paths.asarBackupPath, paths.asarPath); } catch {}
         }
         throw err;
       }
@@ -478,12 +480,26 @@ ${ZH_PRELOAD_MARKER_END}\n`;
   );
 
   let hotInjectedCount = 0;
+  const isCompanionCall = process.env.ANTIGRAVITY_COMPANION_CALL === '1';
   if (!dryRun) {
     withPatchTxnLock(() => {
-      reapplyCompanionExtensionsIfPresent(paths.antigravityDir);
-      syncDirectoryToJunctionTarget(paths.antigravityDir, explicitJunctionTarget);
+      if (!isCompanionCall) {
+        reapplyCompanionExtensionsIfPresent(paths.antigravityDir);
+      }
       recordPatchedState(paths);
     });
+
+    // 非伴生模式且非 autoHealMode 时（手动运行 install.bat），在补丁完成后维护软链接
+    if (!isCompanionCall && !autoHealMode) {
+      const postJunc = ensureDirectoryJunction(antigravityDir, explicitJunctionTarget, { allowLiveEvict: true });
+      if (postJunc.status === 'already_junction') {
+        console.log(`  ✓ 本地目录软链接保持完好: ${antigravityDir} -> ${postJunc.target}`);
+      } else if (postJunc.status === 'repaired') {
+        console.log(`  ✓ 已自动恢复本地目录软链接 (${postJunc.mode || 'auto'}): ${antigravityDir} -> ${postJunc.target}`);
+      } else if (postJunc.status === 'deferred_to_daemon') {
+        console.log(`  ℹ 已同步软链接目标镜像: ${postJunc.target}（待客户端关闭后将自动恢复软链接）`);
+      }
+    }
 
     if (!autoHealMode && !noDaemon) {
       if (installAutoHealService(paths.antigravityDir)) {
@@ -647,6 +663,7 @@ function inspectStatus(options = {}) {
   }
 
   const linkInfo = getDirectoryLinkInfo(antigravityDir);
+  const liveProc = exists ? inspectLiveAntigravityState(antigravityDir) : { supported: false, mainRunning: false, mainHookActive: false };
   const statusObj = {
     patchVersion: PATCH_VERSION,
     dictSignature: PATCH_DICT_SIGNATURE,
@@ -657,7 +674,9 @@ function inspectStatus(options = {}) {
     backupVersion,
     externalScriptDeployed: ofs.existsSync(paths.deployedZhScriptPath),
     daemonRunning: isAutoHealDaemonRunning(),
-    appRunning: exists ? isAntigravityRunning(antigravityDir) : false,
+    appRunning: exists ? (liveProc.mainRunning || isAntigravityRunning(antigravityDir)) : false,
+    mainHookActive: Boolean(liveProc.mainHookActive),
+    mainPid: liveProc.mainPid || null,
     junction: linkInfo.isLink ? { active: true, target: linkInfo.target } : { active: false },
   };
 
@@ -668,7 +687,16 @@ function inspectStatus(options = {}) {
   console.log(`  客户端版本   : ${statusObj.clientVersion ? 'v' + statusObj.clientVersion : '未检测到'}`);
   console.log(`  汉化注入状态 : ${statusObj.isPatched ? '✓ 已生效 (' + statusObj.dictSignature + ')' : '✗ 未汉化（英文原版）'}`);
   console.log(`  纯净备份状态 : ${statusObj.backupVersion ? '✓ 完好 (v' + statusObj.backupVersion + ')' : '无备份'}`);
-  console.log(`  自愈守护进程 : ${statusObj.daemonRunning ? '✓ 运行中' : '• 未运行'}`);
+  console.log(`  自愈守护进程 : ${statusObj.daemonRunning ? '✓ 运行中 (2.5s稳态/350ms高敏)' : '• 未运行'}`);
+  if (statusObj.appRunning && liveProc.supported) {
+    console.log(
+      `  运行实例信标 : ${
+        statusObj.mainHookActive
+          ? `✓ 主进程已激活 (PID ${statusObj.mainPid})`
+          : `⚠ 未激活 (PID ${statusObj.mainPid}，当前实例启动于旧版/原版，重启一次即可生效)`
+      }`
+    );
+  }
   if (statusObj.junction.active) {
     console.log(`  目录软链接   : ✓ 已连接 -> ${statusObj.junction.target}`);
   }

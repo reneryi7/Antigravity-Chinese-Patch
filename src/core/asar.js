@@ -7,6 +7,7 @@
 
 'use strict';
 
+const path = require('path');
 const crypto = require('crypto');
 const { ofs } = require('./fs-lock.js');
 
@@ -273,6 +274,68 @@ function writePatchedAsarInMemory(sourceBuffer, parsedSource, patchedTextMap, de
   };
 }
 
+function cleanupStaleAsarSideFiles(asarPath) {
+  let removed = 0;
+  try {
+    const dir = path.dirname(asarPath);
+    const base = path.basename(asarPath);
+    if (!ofs.existsSync(dir)) return 0;
+    const oldPrefix = `${base}.old`;
+    const tmpPrefix = `${base}.tmp.`;
+    for (const name of ofs.readdirSync(dir)) {
+      if (name === oldPrefix || name.startsWith(`${oldPrefix}.`) || name.startsWith(tmpPrefix)) {
+        try {
+          ofs.unlinkSync(path.join(dir, name));
+          removed++;
+        } catch {}
+      }
+    }
+  } catch {}
+  return removed;
+}
+
+/**
+ * 原子化带锁避让写入 app.asar：
+ * 写入唯一临时文件 -> 使用唯一后缀 .old.<pid>.<ts> 避让运行态句柄 -> 原子 rename 替换，彻底消除运行期连续写入冲突。
+ */
+function writePatchedAsarAtomically(sourceBuffer, parsedSource, patchedTextMap, destPath) {
+  if (!destPath) {
+    return writePatchedAsarInMemory(sourceBuffer, parsedSource, patchedTextMap, null);
+  }
+  cleanupStaleAsarSideFiles(destPath);
+  const tag = `${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2, 6)}`;
+  const tmpPath = `${destPath}.tmp.${tag}`;
+  const oldPath = `${destPath}.old.${tag}`;
+  let renamedOld = false;
+
+  try {
+    const res = writePatchedAsarInMemory(sourceBuffer, parsedSource, patchedTextMap, tmpPath);
+    if (ofs.existsSync(destPath)) {
+      try {
+        ofs.renameSync(destPath, oldPath);
+        renamedOld = true;
+      } catch {}
+    }
+    if (renamedOld || !ofs.existsSync(destPath)) {
+      ofs.renameSync(tmpPath, destPath);
+    } else {
+      const tmpBuf = ofs.readFileSync(tmpPath);
+      ofs.writeFileSync(destPath, tmpBuf);
+      try { ofs.unlinkSync(tmpPath); } catch {}
+    }
+    if (renamedOld) {
+      try { ofs.unlinkSync(oldPath); } catch {}
+    }
+    return res;
+  } catch (err) {
+    try { if (ofs.existsSync(tmpPath)) ofs.unlinkSync(tmpPath); } catch {}
+    if (renamedOld && ofs.existsSync(oldPath) && !ofs.existsSync(destPath)) {
+      try { ofs.renameSync(oldPath, destPath); } catch {}
+    }
+    throw err;
+  }
+}
+
 module.exports = {
   ZH_MAIN_MARKER_START,
   ZH_MAIN_MARKER_END,
@@ -289,4 +352,6 @@ module.exports = {
   stripExistingPatchBlocks,
   collectUnpackedFiles,
   writePatchedAsarInMemory,
+  cleanupStaleAsarSideFiles,
+  writePatchedAsarAtomically,
 };

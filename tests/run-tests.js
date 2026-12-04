@@ -327,13 +327,16 @@ assert.doesNotThrow(() => new Function(compiledBundle));
 const mainAssets = compileMainProcessAssets();
 assert.ok(mainAssets.mainHookCode.includes('/* __AGY_ZH_MAIN_HOOK_START__ */'));
 assert.ok(mainAssets.mainHookCode.includes('update_runner.vbs'));
+assert.ok(mainAssets.mainHookCode.includes('live_main_hook.json'), '主进程 Hook 应包含 live_main_hook.json 运行态信标');
 assert.ok(mainAssets.mainHookCode.includes('vbscript.dll'), '主进程 Hook 应检测 vbscript.dll 可用性以兼容 Win11 24H2+');
 assert.doesNotThrow(() => new Function(mainAssets.mainHookCode));
 
-// 7. 验证生成的 VBS 脚本 100% 纯 ASCII、动态读取 install_dir.txt（不写死 C 盘路径）、含日志轮转与低功耗退避、且每个过程首行均有 On Error Resume Next
+// 7. 验证生成的 VBS 脚本 100% 纯 ASCII、动态读取 install_dir.txt（不写死 C 盘路径）、含日志轮转与高敏/低功耗退避、且每个过程首行均有 On Error Resume Next
 const autoHealVbs = generateAutoHealVbs();
 const updateRunnerVbs = generateUpdateRunnerVbs();
-assert.ok(autoHealVbs.includes('loopSleepMs = 8000'), 'auto_heal.vbs 应包含稳态 8 秒低功耗退避');
+assert.ok(autoHealVbs.includes('loopSleepMs = 2500'), 'auto_heal.vbs 应包含稳态 2.5 秒低功耗巡检');
+assert.ok(autoHealVbs.includes('loopSleepMs = 350'), 'auto_heal.vbs 应包含安装器战备 350ms 高敏巡检');
+assert.ok(autoHealVbs.includes('GetAsarStamp'), 'auto_heal.vbs 应包含 Size+MTime 双维度指纹检测');
 assert.ok(autoHealVbs.includes('262144'), 'auto_heal.vbs 应包含 256KB 日志轮转保护');
 assert.ok(updateRunnerVbs.includes('262144'), 'update_runner.vbs 应包含 256KB 日志轮转保护');
 for (const [scriptName, vbsContent] of [

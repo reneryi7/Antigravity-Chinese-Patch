@@ -23,6 +23,9 @@ const USER_CONFIG_PATH = path.join(PATCH_DATA_DIR, 'config.json');
 const INSTALL_DIR_FILE = path.join(PATCH_DATA_DIR, 'install_dir.txt');
 const STATE_FILE_PATH = path.join(PATCH_DATA_DIR, 'patched_state.txt');
 const GUARDIAN_STATE_FILE_PATH = path.join(PATCH_DATA_DIR, 'guardian_state.txt');
+const FINGERPRINT_STATE_FILE_PATH = path.join(PATCH_DATA_DIR, 'patched_fingerprint.txt');
+const LIVE_MAIN_HOOK_FILE = path.join(PATCH_DATA_DIR, 'live_main_hook.json');
+const SHARED_RELAUNCH_GUARD_FILE = path.join(os.tmpdir(), 'antigravity_patch_relaunch_guard.json');
 const VERIFIED_CDP_FILE_PATH = path.join(PATCH_DATA_DIR, 'verified_cdp.txt');
 const SOURCE_DIR_FILE = path.join(PATCH_DATA_DIR, 'source_dir.txt');
 const JUNCTION_TARGET_FILE = path.join(PATCH_DATA_DIR, 'junction_target.txt');
@@ -129,6 +132,9 @@ module.exports = {
   INSTALL_DIR_FILE,
   STATE_FILE_PATH,
   GUARDIAN_STATE_FILE_PATH,
+  FINGERPRINT_STATE_FILE_PATH,
+  LIVE_MAIN_HOOK_FILE,
+  SHARED_RELAUNCH_GUARD_FILE,
   VERIFIED_CDP_FILE_PATH,
   SOURCE_DIR_FILE,
   JUNCTION_TARGET_FILE,

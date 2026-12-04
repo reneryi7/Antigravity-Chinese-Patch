@@ -153,6 +153,59 @@ function buildMainProcessHookCode({ mainDynamicExact, roleLabels }) {
     const _cp = require('child_process');
     let _cachedZhScript = null;
 
+    // 主进程运行态信标：仅在 app ready（已取得单实例锁）后写入，供守护进程与 status 体检核验当前实例是否已加载汉化钩子
+    function _writeZhLiveHookBeacon() {
+      try {
+        const patchDir = _path.join(process.env.APPDATA || '', 'AntigravityChinesePatch');
+        if (patchDir && !_fs.existsSync(patchDir)) _fs.mkdirSync(patchDir, { recursive: true });
+        let asarSize = 0;
+        let asarMtimeMs = 0;
+        try {
+          const ap = _path.join(process.resourcesPath || '', 'app.asar');
+          if (_fs.existsSync(ap)) {
+            const st = _fs.statSync(ap);
+            asarSize = st.size || 0;
+            asarMtimeMs = Math.floor(st.mtimeMs || 0);
+          }
+        } catch {}
+        _fs.writeFileSync(
+          _path.join(patchDir, 'live_main_hook.json'),
+          JSON.stringify({
+            pid: process.pid,
+            appVersion: typeof _electron.app?.getVersion === 'function' ? _electron.app.getVersion() : '',
+            asarSize,
+            asarMtimeMs,
+            startedAt: Date.now()
+          }),
+          'utf8'
+        );
+      } catch {}
+    }
+
+    function _clearOwnZhLiveHookBeacon() {
+      try {
+        const bp = _path.join(process.env.APPDATA || '', 'AntigravityChinesePatch', 'live_main_hook.json');
+        if (!_fs.existsSync(bp)) return;
+        const cur = JSON.parse(_fs.readFileSync(bp, 'utf8'));
+        if (cur && Number(cur.pid) === process.pid) {
+          _fs.unlinkSync(bp);
+        }
+      } catch {}
+    }
+
+    if (_electron.app) {
+      try {
+        if (typeof _electron.app.isReady === 'function' && _electron.app.isReady()) {
+          _writeZhLiveHookBeacon();
+        } else if (typeof _electron.app.once === 'function') {
+          _electron.app.once('ready', _writeZhLiveHookBeacon);
+        }
+        if (typeof _electron.app.once === 'function') {
+          _electron.app.once('will-quit', _clearOwnZhLiveHookBeacon);
+        }
+      } catch {}
+    }
+
     function _getZhInjectScript() {
       if (_cachedZhScript) return _cachedZhScript;
       try {

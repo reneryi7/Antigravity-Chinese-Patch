@@ -1,7 +1,7 @@
-# Antigravity 中文汉化补丁 (v4.1)
+# Antigravity 中文汉化补丁 (v4.1.1)
 
-![Version](https://img.shields.io/badge/版本-v4.1.0-blue)
-![Antigravity](https://img.shields.io/badge/适配版本-Antigravity%202.12.x%20~%202.35.0%2B-brightgreen)
+![Version](https://img.shields.io/badge/版本-v4.1.1-blue)
+![Antigravity](https://img.shields.io/badge/适配版本-Antigravity%202.12.x%20~%202.38.0%2B-brightgreen)
 ![Platform](https://img.shields.io/badge/平台-Windows%2010%2F11-0078D6)
 ![Dependencies](https://img.shields.io/badge/外部依赖-0%20Dependencies-success)
 ![Dictionary](https://img.shields.io/badge/词条规模-8320%2B%20精确%20%7C%20725%2B%20动态正则-orange)
@@ -29,7 +29,7 @@
 4. **跨环境零配置一键安装 + 四通道零重启热汉化与更新自愈**
    - **五级智能安装路径探测**：自动通过 `Windows 注册表 Uninstall 项 -> 运行中进程 -> PATH CLI -> 标准安装目录 -> 图形化文件夹选择框兜底` 精准定位客户端，无论装在哪个盘都能一键识别；
    - **系统目录自动提权 & 纯内存极速 ASAR 引擎**：支持 `Program Files` 自动 UAC 提权，直接在内存中重组二进制流并重算 4MB 分块 SHA256 Integrity；
-   - **即装即显 & 更新不失效**：安装时已打开窗口 1 秒内原地热切换为中文；内置动态路径更新自愈服务（`update_runner.vbs` + `auto_heal.vbs`），客户端更新后自动保持中文界面（亦支持 `--no-daemon` 纯静态模式）。
+   - **即装即显 & 更新不失效（`v4.1.1` 强化适配 2.38.0+ 手动安装包更新）**：采用 **Patch-First 极速优先重汉化**、唯一后缀原子 ASAR 写盘、主进程运行态信标 (`live_main_hook.json`) 与 2.5s/350ms 高敏自愈守护；即使手动下载新版官方安装包覆盖更新并抢先拉起原版窗口，也能自动补全汉化与伴生扩展并平滑重载生效（长期运行实例仅弹 Windows Toast 通知不打断工作流；亦支持 `--no-daemon` 纯静态模式）。
 
 ---
 

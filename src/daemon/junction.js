@@ -11,12 +11,15 @@
 
 const os = require('os');
 const path = require('path');
-const { spawnSync } = require('child_process');
+const { spawn, spawnSync } = require('child_process');
 const { ofs, sleepSync, isFileLocked, withPatchTxnLock } = require('../core/fs-lock.js');
 const {
+  HOME_DIR,
   LOCAL_APPDATA,
   PATCH_DATA_DIR,
   JUNCTION_TARGET_FILE,
+  LIVE_MAIN_HOOK_FILE,
+  SHARED_RELAUNCH_GUARD_FILE,
   ensurePatchDataDir,
   appendLog,
   loadMergedConfig,
@@ -334,6 +337,8 @@ function syncDirectoryToJunctionTarget(antigravityDir, explicitTarget = null) {
         'app.asar.backup',
         'app.asar.pre-*.backup',
         'app.asar.old',
+        'app.asar.old.*',
+        'app.asar.tmp.*',
         '*.testmove',
         '/R:2',
         '/W:1',
@@ -424,6 +429,8 @@ function ensureDirectoryJunction(antigravityDir, explicitTarget = null, options 
               'app.asar.backup',
               'app.asar.pre-*.backup',
               'app.asar.old',
+              'app.asar.old.*',
+              'app.asar.tmp.*',
               '*.evictprobe*',
               '*.testmove',
               '/R:1',
@@ -524,6 +531,265 @@ function ensureDirectoryJunction(antigravityDir, explicitTarget = null, options 
   });
 }
 
+function readLiveMainHookBeacon(beaconPath = LIVE_MAIN_HOOK_FILE) {
+  try {
+    if (!beaconPath || !ofs.existsSync(beaconPath)) return null;
+    const parsed = JSON.parse(ofs.readFileSync(beaconPath, 'utf8'));
+    if (!parsed || !Number.isInteger(Number(parsed.pid)) || Number(parsed.pid) <= 0) return null;
+    return {
+      pid: Number(parsed.pid),
+      appVersion: parsed.appVersion || '',
+      asarSize: Number(parsed.asarSize) || 0,
+      asarMtimeMs: Number(parsed.asarMtimeMs) || 0,
+      startedAt: Number(parsed.startedAt) || 0,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function inspectLiveAntigravityState(antigravityDir) {
+  const hookBeacon = readLiveMainHookBeacon(LIVE_MAIN_HOOK_FILE);
+  if (process.platform !== 'win32') {
+    return {
+      supported: false,
+      mainRunning: false,
+      mainPid: null,
+      allMainPids: [],
+      mainStartedAt: null,
+      mainUptimeMs: null,
+      mainHookActive: false,
+      hookBeacon,
+      installerRunning: false,
+      installerPids: [],
+    };
+  }
+  try {
+    const agDirLower = path.resolve(antigravityDir).toLowerCase().replace(/'/g, "''");
+    const psCmd = [
+      `$agDir = '${agDirLower}'`,
+      `$procs = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue`,
+      `$mains = @()`,
+      `$installers = @()`,
+      `$nowMs = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()`,
+      `foreach ($p in $procs) {`,
+      `  if ($p.ProcessId -eq ${process.pid}) { continue }`,
+      `  $nm = ([string]$p.Name).ToLower()`,
+      `  $ep = ([string]$p.ExecutablePath).ToLower()`,
+      `  $cmd = ([string]$p.CommandLine).ToLower()`,
+      `  if ($nm -eq 'antigravity.exe') {`,
+      `    if ($cmd.Contains('--type=') -or $cmd.Contains('sidecar_sdk') -or $cmd.Contains('src\\cli.js') -or $cmd.Contains('src/cli.js') -or $cmd.Contains('auto-heal-daemon.js') -or $cmd.Contains('auto_heal_daemon.js') -or $cmd.Contains('node-watcher.js') -or $cmd.Contains('install.js') -or $cmd.Contains('doctor.js') -or $cmd.Contains('uninstall.js')) { continue }`,
+      `    $startMs = 0`,
+      `    if ($p.CreationDate) { try { $startMs = [DateTimeOffset]::new($p.CreationDate).ToUnixTimeMilliseconds() } catch {} }`,
+      `    $mains += [PSCustomObject]@{ pid = [int]$p.ProcessId; startMs = [long]$startMs }`,
+      `  } elseif ($nm -like '*antigravity*setup*.exe' -or $nm -like 'antigravity-x64*.exe' -or $nm -like 'antigravity-arm64*.exe' -or $nm -like 'antigravityusersetup*.exe' -or $ep.Contains('antigravity-updater\\')) {`,
+      `    $installers += [int]$p.ProcessId`,
+      `  }`,
+      `}`,
+      `$mains = @($mains | Sort-Object startMs)`,
+      `[PSCustomObject]@{ nowMs = [long]$nowMs; mains = @($mains); installers = @($installers) } | ConvertTo-Json -Compress -Depth 4`,
+    ].join('; ');
+    const out = spawnSync(
+      'powershell.exe',
+      ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', psCmd],
+      { encoding: 'utf8', windowsHide: true, timeout: 6000 }
+    );
+    if (out.status === 0 && out.stdout && out.stdout.trim()) {
+      const parsed = JSON.parse(out.stdout.trim());
+      const nowMs = Number(parsed.nowMs) || Date.now();
+      const rawMains = Array.isArray(parsed.mains)
+        ? parsed.mains
+        : parsed.mains && parsed.mains.pid
+          ? [parsed.mains]
+          : [];
+      const rawInstallers = Array.isArray(parsed.installers)
+        ? parsed.installers
+        : parsed.installers
+          ? [Number(parsed.installers)]
+          : [];
+      const primary = rawMains[0] || null;
+      const allMainPids = rawMains.map((m) => Number(m.pid)).filter((n) => n > 0);
+      const mainStartedAt = primary && Number(primary.startMs) > 0 ? Number(primary.startMs) : null;
+      return {
+        supported: true,
+        mainRunning: allMainPids.length > 0,
+        mainPid: primary ? Number(primary.pid) : null,
+        allMainPids,
+        mainStartedAt,
+        mainUptimeMs: mainStartedAt ? Math.max(0, nowMs - mainStartedAt) : null,
+        mainHookActive: Boolean(hookBeacon && allMainPids.includes(Number(hookBeacon.pid))),
+        hookBeacon,
+        installerRunning: rawInstallers.length > 0,
+        installerPids: rawInstallers.filter((n) => Number.isInteger(n) && n > 0),
+      };
+    }
+  } catch {}
+  return {
+    supported: false,
+    mainRunning: isAntigravityRunning(antigravityDir),
+    mainPid: null,
+    allMainPids: [],
+    mainStartedAt: null,
+    mainUptimeMs: null,
+    mainHookActive: false,
+    hookBeacon,
+    installerRunning: false,
+    installerPids: [],
+  };
+}
+
+function readSharedRelaunchGuard(guardPath = SHARED_RELAUNCH_GUARD_FILE) {
+  try {
+    if (!guardPath || !ofs.existsSync(guardPath)) return null;
+    const parsed = JSON.parse(ofs.readFileSync(guardPath, 'utf8'));
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeSharedRelaunchGuard(record, guardPath = SHARED_RELAUNCH_GUARD_FILE) {
+  try {
+    ofs.writeFileSync(guardPath, JSON.stringify({ ...record, updatedAt: Date.now() }), 'utf8');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function evaluateManualUpdateLiveAction({
+  liveState,
+  policy = 'auto',
+  coldStartMaxUptimeMs = 90000,
+  guardInfo = null,
+  asarSize = 0,
+  asarMtimeMs = 0,
+  wasUnpatchedReset = false,
+  nowMs = Date.now(),
+  cooldownMs = 5 * 60 * 1000,
+}) {
+  if (!liveState || !liveState.supported || !liveState.mainRunning || !liveState.mainPid) {
+    return { action: 'none', reason: 'app_not_running' };
+  }
+  if (liveState.mainHookActive) {
+    return { action: 'none', reason: 'main_hook_already_active' };
+  }
+  if (liveState.installerRunning) {
+    return { action: 'none', reason: 'installer_still_running' };
+  }
+  if (policy === 'off') {
+    return { action: 'none', reason: 'policy_off' };
+  }
+  if (guardInfo) {
+    if (Number(guardInfo.handledPid) === Number(liveState.mainPid)) {
+      return { action: 'none', reason: 'pid_already_handled' };
+    }
+    if (
+      guardInfo.action === 'relaunch' &&
+      Number(guardInfo.asarSize) > 0 &&
+      Number(guardInfo.asarSize) === Number(asarSize) &&
+      nowMs - (Number(guardInfo.triggeredAt) || 0) < cooldownMs
+    ) {
+      return { action: 'none', reason: 'relaunch_cooldown_active' };
+    }
+  }
+  const patchedRecently = asarMtimeMs > 0 && nowMs - asarMtimeMs <= Math.max(coldStartMaxUptimeMs, 90000);
+  const startedBeforePatch =
+    liveState.mainStartedAt !== null && asarMtimeMs > 0 && liveState.mainStartedAt <= asarMtimeMs + 2500;
+  if (!wasUnpatchedReset && !(patchedRecently && startedBeforePatch)) {
+    return { action: 'none', reason: 'no_recent_unpatched_update' };
+  }
+  const isColdStart = liveState.mainUptimeMs !== null && liveState.mainUptimeMs <= coldStartMaxUptimeMs;
+  if (policy === 'auto' && isColdStart) {
+    return { action: 'relaunch', reason: 'cold_start_unpatched_after_update' };
+  }
+  return {
+    action: 'notify',
+    reason: isColdStart ? 'policy_notify_only' : 'long_running_instance_notify_only',
+  };
+}
+
+function sendWindowsToastNotification(title, body) {
+  if (process.platform !== 'win32') return false;
+  try {
+    const titleB64 = Buffer.from(String(title || 'Antigravity 中文汉化补丁'), 'utf8').toString('base64');
+    const bodyB64 = Buffer.from(String(body || ''), 'utf8').toString('base64');
+    const psScript = [
+      `$ErrorActionPreference = 'SilentlyContinue'`,
+      `$t = [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String('${titleB64}'))`,
+      `$b = [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String('${bodyB64}'))`,
+      `[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null`,
+      `[Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] | Out-Null`,
+      `$et = [System.Security.SecurityElement]::Escape($t)`,
+      `$eb = [System.Security.SecurityElement]::Escape($b)`,
+      `$xml = New-Object Windows.Data.Xml.Dom.XmlDocument`,
+      `$xml.LoadXml("<toast><visual><binding template='ToastGeneric'><text>$et</text><text>$eb</text></binding></visual></toast>")`,
+      `$toast = New-Object Windows.UI.Notifications.ToastNotification $xml`,
+      `$appId = '{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\WindowsPowerShell\\v1.0\\powershell.exe'`,
+      `[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($appId).Show($toast)`,
+    ].join('; ');
+    const child = spawn(
+      'powershell.exe',
+      ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', psScript],
+      { detached: true, stdio: 'ignore', windowsHide: true }
+    );
+    if (child && typeof child.unref === 'function') child.unref();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function gracefulRelaunchAntigravity(antigravityDir, options = {}) {
+  if (process.platform !== 'win32') return { ok: false, reason: 'unsupported_os' };
+  const p = getClientPaths(antigravityDir);
+  if (!ofs.existsSync(p.antigravityExe)) return { ok: false, reason: 'exe_not_found' };
+  try {
+    const pids = Array.isArray(options.mainPids) && options.mainPids.length > 0 ? options.mainPids.join(',') : '';
+    const closeCmd = pids
+      ? `foreach ($id in @(${pids})) { $pr = Get-Process -Id $id -ErrorAction SilentlyContinue; if ($pr) { $null = $pr.CloseMainWindow() } }`
+      : `Get-Process -Name 'Antigravity' -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | ForEach-Object { $null = $_.CloseMainWindow() }`;
+    spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', closeCmd], {
+      stdio: 'ignore',
+      windowsHide: true,
+      timeout: 4000,
+    });
+    for (let i = 0; i < 14; i++) {
+      if (!isAntigravityRunning(antigravityDir)) break;
+      if (i === 6) cleanupOrphanedSidecarsIfMainExited(antigravityDir);
+      sleepSync(250);
+    }
+    if (isAntigravityRunning(antigravityDir)) {
+      cleanupOrphanedSidecarsIfMainExited(antigravityDir);
+    }
+    if (isAntigravityRunning(antigravityDir)) {
+      spawnSync('taskkill.exe', ['/IM', 'Antigravity.exe', '/T', '/F'], { stdio: 'ignore', windowsHide: true, timeout: 4000 });
+      spawnSync('taskkill.exe', ['/IM', 'language_server.exe', '/T', '/F'], { stdio: 'ignore', windowsHide: true, timeout: 3000 });
+      for (let i = 0; i < 16; i++) {
+        if (!isAntigravityRunning(antigravityDir)) break;
+        sleepSync(200);
+      }
+    }
+    const junction = ensureDirectoryJunction(antigravityDir, null, { allowLiveEvict: false, skipSyncIfAsarMatches: false });
+    const cleanEnv = { ...process.env };
+    delete cleanEnv.ELECTRON_RUN_AS_NODE;
+    delete cleanEnv.ANTIGRAVITY_PATCH_NO_PAUSE;
+    delete cleanEnv.ANTIGRAVITY_COMPANION_CALL;
+    const launchCwd = ofs.existsSync(HOME_DIR) ? HOME_DIR : path.dirname(p.antigravityExe);
+    const child = spawn(p.antigravityExe, [], {
+      cwd: launchCwd,
+      env: cleanEnv,
+      detached: true,
+      stdio: 'ignore',
+      windowsHide: false,
+    });
+    if (child && typeof child.unref === 'function') child.unref();
+    return { ok: true, junction };
+  } catch (err) {
+    return { ok: false, reason: err?.message || 'relaunch_error' };
+  }
+}
+
 module.exports = {
   isAntigravityRunning,
   inspectSidecarProcessState,
@@ -533,4 +799,11 @@ module.exports = {
   detectAndSaveJunctionTarget,
   syncDirectoryToJunctionTarget,
   ensureDirectoryJunction,
+  readLiveMainHookBeacon,
+  inspectLiveAntigravityState,
+  readSharedRelaunchGuard,
+  writeSharedRelaunchGuard,
+  evaluateManualUpdateLiveAction,
+  sendWindowsToastNotification,
+  gracefulRelaunchAntigravity,
 };

@@ -25,8 +25,10 @@ const {
   REG_VALUE_NAME,
   STATE_FILE_PATH,
   GUARDIAN_STATE_FILE_PATH,
+  FINGERPRINT_STATE_FILE_PATH,
   ensurePatchDataDir,
   appendLog,
+  loadMergedConfig,
   getClientPaths,
 } = require('../core/config.js');
 const { resolveAntigravityDir, persistDetectedDir } = require('../core/detector.js');
@@ -35,6 +37,12 @@ const { hotInjectZhToRunningWindows, clearVerifiedCdpState } = require('../core/
 const { compileFrontendScript } = require('../compiler.js');
 const {
   isAntigravityRunning,
+  inspectLiveAntigravityState,
+  readSharedRelaunchGuard,
+  writeSharedRelaunchGuard,
+  evaluateManualUpdateLiveAction,
+  sendWindowsToastNotification,
+  gracefulRelaunchAntigravity,
   detectAndSaveJunctionTarget,
   ensureDirectoryJunction,
 } = require('./junction.js');
@@ -341,32 +349,39 @@ function uninstallAutoHealService(clientPaths = null) {
 }
 
 /**
- * 执行后台单次自愈检查（由 auto_heal.vbs 或 update_runner.vbs 触发）
+ * 执行后台单次 Patch-First 自愈检查（由 auto_heal.vbs 或 update_runner.vbs 触发）
  */
 async function checkAndHealOnce(options = {}) {
   const { allowLiveHotInject = true, verifyLiveOnly = false } = options;
   syncFromSourceDirIfAvailable();
 
-  const antigravityDir = resolveAntigravityDir({ allowInteractivePrompt: false, persist: false });
-  const paths = getClientPaths(antigravityDir);
+  let antigravityDir = resolveAntigravityDir({ allowInteractivePrompt: false, persist: false });
+  let paths = getClientPaths(antigravityDir);
+  let juncRes = { status: 'deferred_patch_first', target: null };
 
-  const juncRes = ensureDirectoryJunction(antigravityDir, null, {
-    allowLiveEvict: !verifyLiveOnly,
-    skipSyncIfAsarMatches: verifyLiveOnly,
-  });
-  if (juncRes.status === 'repaired') {
-    appendLog(`目录软链接已自动恢复 (${juncRes.mode || 'auto'}): ${antigravityDir} -> ${juncRes.target}`);
+  // Stage 1: 仅当安装目录完全缺失时才先快速恢复软链接，避免在补丁前耗时 4~5 秒跨盘 robocopy
+  if (!ofs.existsSync(paths.asarPath)) {
+    juncRes = ensureDirectoryJunction(antigravityDir, null, {
+      allowLiveEvict: false,
+      skipSyncIfAsarMatches: true,
+    });
+    if (juncRes.status === 'repaired') {
+      appendLog(`目录软链接已快速恢复 (${juncRes.mode || 'auto'}): ${antigravityDir} -> ${juncRes.target}`);
+    }
+    antigravityDir = resolveAntigravityDir({ allowInteractivePrompt: false, persist: false });
+    paths = getClientPaths(antigravityDir);
+    if (!ofs.existsSync(paths.asarPath)) {
+      return false;
+    }
   }
 
-  if (!ofs.existsSync(paths.asarPath)) {
+  // Stage 2a: 若手动安装包仍在写入运行，主动让路避免抢锁
+  const preLive = inspectLiveAntigravityState(antigravityDir);
+  if (preLive.installerRunning) {
     return false;
   }
 
-  if (!globalThis.__agShortcutsChecked || juncRes.status === 'repaired') {
-    optimizeShortcutsWorkingDir(antigravityDir);
-    globalThis.__agShortcutsChecked = true;
-  }
-
+  // Stage 2b: Patch-First 极速优先注入汉化 + 伴生扩展
   const i18nSource = compileFrontendScript();
   let updatedDeployJs = false;
   if (i18nSource) {
@@ -385,13 +400,15 @@ async function checkAndHealOnce(options = {}) {
   let healedAsar = false;
   if (isAsarPatchedRaw(paths.asarPath)) {
     try {
-      const sizeStr = `${ofs.statSync(paths.asarPath).size}`;
+      const st = ofs.statSync(paths.asarPath);
+      const sizeStr = `${st.size}`;
+      const fpStr = `${st.size}|${Math.floor(st.mtimeMs || 0)}`;
       ofs.writeFileSync(STATE_FILE_PATH, sizeStr, 'utf8');
       ofs.writeFileSync(GUARDIAN_STATE_FILE_PATH, sizeStr, 'utf8');
+      ofs.writeFileSync(FINGERPRINT_STATE_FILE_PATH, fpStr, 'utf8');
     } catch {}
   } else {
-    appendLog('检测到 resources/app.asar 被更新重置，正在自动重新注入 v4.0 中文汉化补丁...');
-    // 延迟加载避免循环依赖
+    appendLog('[Patch-First] 检测到 resources/app.asar 被更新重置，正在极速重新注入中文汉化补丁...');
     const { installPatch } = require('../core/patcher.js');
     const res = await installPatch({
       autoHealMode: true,
@@ -400,7 +417,7 @@ async function checkAndHealOnce(options = {}) {
     if (res && res.ok && isAsarPatchedRaw(paths.asarPath)) {
       healedAsar = true;
       optimizeShortcutsWorkingDir(antigravityDir);
-      appendLog('自动重汉化 app.asar 完成！');
+      appendLog('[Patch-First] 自动重汉化 app.asar 与伴生扩展协同完成！');
     } else {
       appendLog('自动重汉化未成功完成');
       return false;
@@ -411,7 +428,96 @@ async function checkAndHealOnce(options = {}) {
     clearVerifiedCdpState();
   }
 
-  if (allowLiveHotInject && isAntigravityRunning(antigravityDir)) {
+  // Stage 3: 运行态真值核验 + 手动更新冷启动未补丁实例智能平滑重载 / Toast 通知（与 Harness 共享防重护栏）
+  let didRelaunch = false;
+  if (allowLiveHotInject && !verifyLiveOnly && process.env.ANTIGRAVITY_COMPANION_CALL !== '1') {
+    const cfg = loadMergedConfig();
+    const policy = ['auto', 'notify', 'off'].includes(cfg.manualUpdateRelaunchPolicy)
+      ? cfg.manualUpdateRelaunchPolicy
+      : 'auto';
+    const coldStartMaxUptimeSec = Number.isFinite(Number(cfg.coldStartMaxUptimeSec))
+      ? Math.max(15, Math.min(600, Number(cfg.coldStartMaxUptimeSec)))
+      : 90;
+    const toastEnabled = cfg.toastNotifications !== false;
+    const st = ofs.existsSync(paths.asarPath) ? ofs.statSync(paths.asarPath) : null;
+    const liveState = inspectLiveAntigravityState(antigravityDir);
+    const guardInfo = readSharedRelaunchGuard();
+
+    const decision = evaluateManualUpdateLiveAction({
+      liveState,
+      policy,
+      coldStartMaxUptimeMs: coldStartMaxUptimeSec * 1000,
+      guardInfo,
+      asarSize: st ? st.size : 0,
+      asarMtimeMs: st ? Math.floor(st.mtimeMs || 0) : 0,
+      wasUnpatchedReset: healedAsar,
+    });
+
+    if (decision.action === 'relaunch') {
+      writeSharedRelaunchGuard({
+        action: 'relaunch',
+        handledPid: liveState.mainPid,
+        asarSize: st ? st.size : 0,
+        triggeredAt: Date.now(),
+        owner: 'zh-patch',
+      });
+      appendLog(
+        `检测到手动更新抢跑拉起的未汉化冷启动实例 (PID=${liveState.mainPid}, 已运行 ${Math.round(
+          (liveState.mainUptimeMs || 0) / 1000
+        )}s)，正在自动平滑重载并恢复软链接...`
+      );
+      const r = gracefulRelaunchAntigravity(antigravityDir, { mainPids: liveState.allMainPids });
+      if (r.ok) {
+        didRelaunch = true;
+        if (r.junction && r.junction.status) juncRes = r.junction;
+        appendLog('自动平滑重载完成，已启动最新中文汉化版 Antigravity！');
+        if (toastEnabled) {
+          sendWindowsToastNotification(
+            'Antigravity 已自动重汉化并生效',
+            '检测到客户端更新，已自动完成中文汉化与伴生扩展补丁并平滑重启，无需手动重装。'
+          );
+        }
+      } else if (toastEnabled) {
+        sendWindowsToastNotification(
+          'Antigravity 中文汉化补丁已就绪',
+          '后台已自动完成中文汉化补丁，重启一次 Antigravity 即可生效。'
+        );
+      }
+    } else if (decision.action === 'notify') {
+      writeSharedRelaunchGuard({
+        action: 'notify',
+        handledPid: liveState.mainPid,
+        asarSize: st ? st.size : 0,
+        triggeredAt: Date.now(),
+        owner: 'zh-patch',
+      });
+      appendLog(`后台已完成中文汉化磁盘补丁 (${decision.reason})，已提示用户方便时重启生效`);
+      if (toastEnabled) {
+        sendWindowsToastNotification(
+          'Antigravity 中文汉化补丁已就绪',
+          '后台已自动完成中文汉化与伴生扩展补丁，方便时重启一次客户端即可生效（无需手动重装）。'
+        );
+      }
+    }
+  }
+
+  // Stage 4: 后置软链接恢复 / 跨盘同步 & 可选 CDP 热注入兜底
+  if (!didRelaunch && juncRes.status !== 'repaired') {
+    juncRes = ensureDirectoryJunction(antigravityDir, null, {
+      allowLiveEvict: !verifyLiveOnly,
+      skipSyncIfAsarMatches: verifyLiveOnly,
+    });
+    if (juncRes.status === 'repaired') {
+      appendLog(`目录软链接已自动恢复 (${juncRes.mode || 'auto'}): ${antigravityDir} -> ${juncRes.target}`);
+    }
+  }
+
+  if (!globalThis.__agShortcutsChecked || juncRes.status === 'repaired') {
+    optimizeShortcutsWorkingDir(antigravityDir);
+    globalThis.__agShortcutsChecked = true;
+  }
+
+  if (allowLiveHotInject && !didRelaunch && isAntigravityRunning(antigravityDir)) {
     const cdpRes = await hotInjectZhToRunningWindows({
       maxAttempts: verifyLiveOnly ? 10 : 15,
       retryDelayMs: 650,

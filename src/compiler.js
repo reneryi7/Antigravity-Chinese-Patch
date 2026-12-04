@@ -15,8 +15,8 @@ const { initAntigravityZhRuntime } = require('./runtime/engine-template.js');
 const { buildMainProcessHookCode } = require('./runtime/main-hook-template.js');
 const { PRELOAD_IPC_SNIPPET } = require('./runtime/preload-ipc-snippet.js');
 
-const PATCH_VERSION = '4.1.0';
-const TARGET_AGY_VERSION = '2.35.0';
+const PATCH_VERSION = '4.1.1';
+const TARGET_AGY_VERSION = '2.38.0';
 const PATCH_DICT_SIGNATURE = `v${PATCH_VERSION}-${TARGET_AGY_VERSION}`;
 
 const DEFAULT_LOCALES_DIR = path.resolve(__dirname, '..', 'locales', 'zh-CN');
