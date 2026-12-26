@@ -13,6 +13,7 @@
 function initAntigravityZhRuntime(BUNDLE_DATA) {
   const PATCH_DICT_SIGNATURE = BUNDLE_DATA.signature;
   const EXACT_TRANSLATIONS = BUNDLE_DATA.exact;
+  const OFFICIAL_ZH_POLISH = BUNDLE_DATA.officialZhPolish || {};
   const SETTINGS_CONTEXT_TRANSLATIONS = BUNDLE_DATA.settingsContext;
 
   const isBrowserEnv = typeof document !== 'undefined';
@@ -48,11 +49,21 @@ function initAntigravityZhRuntime(BUNDLE_DATA) {
 
   const translatedValuesSet = typeof Set !== 'undefined' ? new Set(Object.values(EXACT_TRANSLATIONS)) : null;
 
-  // 构建安全大小写不敏感回退索引（免疫 Title Case <-> Sentence case 官方改版）
-  // 仅收录长度 >= 4、含字母且非纯大写常量/缩写的词条，避免短缩写误翻
+  // 构建安全大小写不敏感与智能标点归一化回退索引（免疫 Title Case <-> Sentence case 与弯引号/直引号差异）
+  // 仅收录长度 >= 5、含空格与字母且非纯大写常量/缩写的词条，避免短缩写误翻
   const lowercaseFallbackMap = typeof Map !== 'undefined' ? new Map() : null;
-  // 构建长描述省略号截断自适应索引（按前 24 个小写字符分桶）
+  // 构建长描述省略号截断自适应索引（按前 24 个归一化小写字符分桶）
   const truncatedPrefixBuckets = typeof Map !== 'undefined' ? new Map() : null;
+
+  function normalizeLookupKey(s) {
+    return String(s)
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201c\u201d]/g, '"')
+      .replace(/[\u2013\u2014]/g, '-')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
+  }
 
   if (lowercaseFallbackMap) {
     const keys = Object.keys(EXACT_TRANSLATIONS);
@@ -64,15 +75,20 @@ function initAntigravityZhRuntime(BUNDLE_DATA) {
         if (!lowercaseFallbackMap.has(lk)) {
           lowercaseFallbackMap.set(lk, v);
         }
+        const nk = normalizeLookupKey(k);
+        if (nk !== lk && !lowercaseFallbackMap.has(nk)) {
+          lowercaseFallbackMap.set(nk, v);
+        }
       }
       if (truncatedPrefixBuckets && k.length >= 42) {
-        const prefixKey = k.slice(0, 24).toLowerCase();
+        const nk = normalizeLookupKey(k);
+        const prefixKey = nk.slice(0, 24);
         let bucket = truncatedPrefixBuckets.get(prefixKey);
         if (!bucket) {
           bucket = [];
           truncatedPrefixBuckets.set(prefixKey, bucket);
         }
-        bucket.push([k.toLowerCase(), v]);
+        bucket.push([nk, v]);
       }
     }
   }
@@ -81,7 +97,9 @@ function initAntigravityZhRuntime(BUNDLE_DATA) {
     if (!lowercaseFallbackMap || trimmed.length < 5 || trimmed.indexOf(' ') === -1) return null;
     if (!/[a-zA-Z]/.test(trimmed) || /^[A-Z0-9_.\-/]+$/.test(trimmed)) return null;
     const hit = lowercaseFallbackMap.get(trimmed.toLowerCase());
-    return hit !== undefined ? hit : null;
+    if (hit !== undefined) return hit;
+    const normHit = lowercaseFallbackMap.get(normalizeLookupKey(trimmed));
+    return normHit !== undefined ? normHit : null;
   }
 
   function lookupTruncatedEllipsis(trimmed) {
@@ -90,11 +108,11 @@ function initAntigravityZhRuntime(BUNDLE_DATA) {
     if (!m) return null;
     const stem = m[1].trimEnd();
     if (stem.length < 24) return null;
-    const stemLower = stem.toLowerCase();
-    const bucket = truncatedPrefixBuckets.get(stemLower.slice(0, 24));
+    const stemNorm = normalizeLookupKey(stem);
+    const bucket = truncatedPrefixBuckets.get(stemNorm.slice(0, 24));
     if (!bucket) return null;
     for (let i = 0; i < bucket.length; i++) {
-      if (bucket[i][0].indexOf(stemLower) === 0) {
+      if (bucket[i][0].indexOf(stemNorm) === 0) {
         return bucket[i][1];
       }
     }
@@ -146,6 +164,8 @@ function initAntigravityZhRuntime(BUNDLE_DATA) {
   const REGEX_TRANSLATIONS = patternTables.REGEX_TRANSLATIONS || [];
   const COMMUNITY_REGEX_PATTERNS = patternTables.COMMUNITY_REGEX_PATTERNS || [];
   const PARTIAL_TRANSLATIONS = patternTables.PARTIAL_TRANSLATIONS || [];
+  const OFFICIAL_ZH_REGEX_TRIGGER = patternTables.OFFICIAL_ZH_REGEX_TRIGGER || null;
+  const OFFICIAL_ZH_REGEX_POLISH = patternTables.OFFICIAL_ZH_REGEX_POLISH || [];
 
   const IGNORED_TAGS = {
     SCRIPT: 1, STYLE: 1, CODE: 1, PRE: 1, NOSCRIPT: 1,
@@ -726,9 +746,39 @@ function initAntigravityZhRuntime(BUNDLE_DATA) {
       return cached === null ? text : cached;
     }
 
-    // 1. 精确匹配
+    // 0. 官方机翻静态 O(1) 精校（优先覆盖官方中文中漏翻或机翻味重的条目，支持 CDP 零重启热更新）
+    if (hasOwn.call(OFFICIAL_ZH_POLISH, trimmed)) {
+      return cacheSet(trimmed, OFFICIAL_ZH_POLISH[trimmed]);
+    }
+
+    // 1. 精确匹配（官方未覆盖的英文界面、插件市场、技能与 Swarm 面板）
     if (hasOwn.call(EXACT_TRANSLATIONS, trimmed)) {
       return cacheSet(trimmed, EXACT_TRANSLATIONS[trimmed]);
+    }
+
+    // 1.5 纯中文或中英混杂的官方机翻动态句式热精校（必须先含中文字符，严防误伤纯英文句中的 skill/hook/fork）
+    if (
+      OFFICIAL_ZH_REGEX_TRIGGER &&
+      OFFICIAL_ZH_REGEX_POLISH.length > 0 &&
+      /[\u4e00-\u9fa5]/.test(trimmed) &&
+      OFFICIAL_ZH_REGEX_TRIGGER.test(trimmed)
+    ) {
+      let polished = trimmed;
+      for (let i = 0; i < OFFICIAL_ZH_REGEX_POLISH.length; i++) {
+        const [re, rep] = OFFICIAL_ZH_REGEX_POLISH[i];
+        if (re.test(polished)) {
+          re.lastIndex = 0;
+          polished = polished.replace(re, rep);
+        }
+      }
+      if (polished !== trimmed) {
+        polished = polished
+          .replace(/([\u4e00-\u9fa5A-Za-z0-9])\s*(Worktree)/g, '$1 $2')
+          .replace(/(Worktree)\s*([\u4e00-\u9fa5A-Za-z0-9])/g, '$1 $2')
+          .replace(/ +/g, ' ')
+          .trim();
+        return cacheSet(trimmed, polished);
+      }
     }
 
     if (!/[a-zA-Z]/.test(trimmed) || (translatedValuesSet && translatedValuesSet.has(trimmed))) {
@@ -846,6 +896,12 @@ function initAntigravityZhRuntime(BUNDLE_DATA) {
       return;
     }
 
+    if (hasOwn.call(OFFICIAL_ZH_POLISH, text)) {
+      node.nodeValue = original.replace(text, OFFICIAL_ZH_POLISH[text]);
+      node._agyOriginal = node.nodeValue;
+      return;
+    }
+
     if (hasOwn.call(EXACT_TRANSLATIONS, text)) {
       node.nodeValue = original.replace(text, EXACT_TRANSLATIONS[text]);
       node._agyOriginal = node.nodeValue;
@@ -872,7 +928,11 @@ function initAntigravityZhRuntime(BUNDLE_DATA) {
       const cacheProp = '_agyAttr_' + attr;
       if (element[cacheProp] === value) continue;
 
-      if (hasOwn.call(EXACT_TRANSLATIONS, value)) {
+      if (hasOwn.call(OFFICIAL_ZH_POLISH, value)) {
+        const target = OFFICIAL_ZH_POLISH[value];
+        element.setAttribute(attr, target);
+        element[cacheProp] = target;
+      } else if (hasOwn.call(EXACT_TRANSLATIONS, value)) {
         const target = EXACT_TRANSLATIONS[value];
         element.setAttribute(attr, target);
         element[cacheProp] = target;
@@ -1321,7 +1381,13 @@ function initAntigravityZhRuntime(BUNDLE_DATA) {
   function clearNegativeCache(node) {
     if (!node) return;
     if (node.nodeType === 3) {
-      if (node._agyOriginal !== undefined && /[A-Za-z]{2,}/.test(node.nodeValue || '')) {
+      const val = node.nodeValue || '';
+      if (
+        node._agyOriginal !== undefined &&
+        (/[A-Za-z]{2,}/.test(val) ||
+          hasOwn.call(OFFICIAL_ZH_POLISH, val.trim()) ||
+          (OFFICIAL_ZH_REGEX_TRIGGER && OFFICIAL_ZH_REGEX_TRIGGER.test(val)))
+      ) {
         delete node._agyOriginal;
       }
       return;
@@ -1399,6 +1465,8 @@ function initAntigravityZhRuntime(BUNDLE_DATA) {
   const runtimeExports = {
     PATCH_DICT_SIGNATURE,
     EXACT_TRANSLATIONS,
+    OFFICIAL_ZH_POLISH,
+    OFFICIAL_ZH_REGEX_POLISH,
     SETTINGS_CONTEXT_TRANSLATIONS,
     REGEX_TRANSLATIONS,
     PARTIAL_TRANSLATIONS,

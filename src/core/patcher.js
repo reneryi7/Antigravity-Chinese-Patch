@@ -44,6 +44,7 @@ const { hotInjectZhToRunningWindows } = require('./cdp.js');
 const {
   PATCH_VERSION,
   PATCH_DICT_SIGNATURE,
+  compileMainWorldFetchHook,
   compileFrontendScript,
   compileMainProcessAssets,
 } = require('../compiler.js');
@@ -317,6 +318,7 @@ async function installPatch(options = {}) {
   console.log('正在内存中编译模块化词库并翻译 Electron 主进程模块...');
 
   const frontendScript = compileFrontendScript();
+  const mainWorldFetchHook = compileMainWorldFetchHook();
   const { staticFileRules, mainHookCode, preloadIpcSnippet } = compileMainProcessAssets();
 
   const filesToPatch = Object.keys(staticFileRules).map((k) => `dist/${k}`);
@@ -368,19 +370,27 @@ async function installPatch(options = {}) {
     console.log(`  ✓ 通道 1 (dist/main.js)：已完成 ${totalReplacements} 处主进程静态翻译并挂载动态 API/WCV 钩子`);
   }
 
-  // 通道 2：注入 0ms 同步前端引擎与右键菜单/通知 IPC 拦截器到 dist/preload.js
+  // 通道 2：注入主世界 /i18n/zh-CN.json 源头精校拦截器 + 0ms 轻量前端补漏引擎与 IPC 拦截器到 dist/preload.js
   const rawPreloadText = patchedFiles.get('dist/preload.js') ?? readAsarFileText(sourceAsarBuf, sourceParsed, 'dist/preload.js');
   if (rawPreloadText) {
     const preloadContent = stripExistingPatchBlocks(rawPreloadText).trimEnd();
+    const mainWorldBridgeSnippet = `
+// 在主世界 (Main World) 0ms 注入 /i18n/zh-CN.json 源头精校 fetch 拦截器（官方中文漏翻与机翻零闪烁覆盖）
+try {
+  if (typeof electron_1 !== 'undefined' && electron_1.webFrame && typeof electron_1.webFrame.executeJavaScript === 'function') {
+    electron_1.webFrame.executeJavaScript(${JSON.stringify(mainWorldFetchHook)}).catch(() => {});
+  }
+} catch {}`;
     const injectedPreload = `${preloadContent}\n${ZH_PRELOAD_MARKER_START}
 // ============================================================================
-// Antigravity 中文汉化补丁 - 前端翻译引擎注入
+// Antigravity 中文汉化补丁 v5.0 - 源头 /i18n/zh-CN.json 精校 + 前端差异补全引擎
 // ============================================================================
+${mainWorldBridgeSnippet}
 ${frontendScript}
 ${preloadIpcSnippet}
 ${ZH_PRELOAD_MARKER_END}\n`;
     patchedFiles.set('dist/preload.js', injectedPreload);
-    console.log('  ✓ 通道 2 (dist/preload.js)：已内联零延迟前端翻译引擎与右键菜单/通知拦截器');
+    console.log('  ✓ 通道 2 (dist/preload.js)：已注入主世界 /i18n/zh-CN.json 源头精校拦截器与轻量前端差异补全引擎');
   }
 
   // 通道 3：注入适配 BaseWindow + WebContentsView 的主世界兜底加载器到 dist/utils.js

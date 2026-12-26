@@ -1,0 +1,1838 @@
+{
+  "1000156261367332127": {
+    "en": "Microphone access for $HOST_NAME$ was denied. Quit and reopen the app to be asked again.",
+    "official": "$HOST_NAME$ 的麦克风访问权限已被拒绝。请退出并重新打开应用，以便系统再次向您询问。",
+    "polished": "$HOST_NAME$ 的麦克风权限已被拒绝。请退出并重新打开应用，以重新触发权限询问。",
+    "category": "machine-translation"
+  },
+  "1006144710795670375": {
+    "en": "Skill",
+    "official": "Skill",
+    "polished": "技能",
+    "category": "untranslated"
+  },
+  "1030934165394052762": {
+    "en": "$BROWSER_NAME$ can't be controlled by Computer Use. Browser Use is disabled by your organization's administrator.",
+    "official": "计算机使用无法控制 $BROWSER_NAME$。您的组织管理员已停用浏览器使用。",
+    "polished": "电脑操控无法控制 $BROWSER_NAME$。您的组织管理员已禁用浏览器操控。",
+    "category": "machine-translation"
+  },
+  "1078136604808213999": {
+    "en": "Get notified when the agent needs your attention or completes a task.",
+    "official": "在智能体需要您注意或完成任务时接收通知。",
+    "polished": "在智能体需要您介入或完成任务时接收通知。",
+    "category": "machine-translation"
+  },
+  "1113296760761138194": {
+    "en": "Hooks run local commands automatically during agent lifecycle events with access to conversation context.",
+    "official": "Hook 会在智能体生命周期事件发生时自动运行本地命令，并可访问对话上下文。",
+    "polished": "钩子会在智能体生命周期事件发生时自动运行本地命令，并可访问对话上下文。",
+    "category": "terminology"
+  },
+  "1177986956473526865": {
+    "en": "Using default worktree name",
+    "official": "使用默认工作树名称",
+    "polished": "使用默认 Worktree 名称",
+    "category": "terminology"
+  },
+  "1199748590481759774": {
+    "en": "Active Skills",
+    "official": "活跃 Skill",
+    "polished": "已启用技能",
+    "category": "terminology"
+  },
+  "1243831076641095646": {
+    "en": "New hook name",
+    "official": "新 Hook 名称",
+    "polished": "新钩子名称",
+    "category": "terminology"
+  },
+  "125809357614157841": {
+    "en": "Enjoy the reset!",
+    "official": "Enjoy the reset!",
+    "polished": "尽享额度重置！",
+    "category": "untranslated"
+  },
+  "130350162965418562": {
+    "en": "Default Plugins",
+    "official": "Default Plugins",
+    "polished": "默认插件",
+    "category": "untranslated"
+  },
+  "1329291702907743701": {
+    "en": "Live transcript",
+    "official": "Live 对话记录",
+    "polished": "实时通话记录",
+    "category": "terminology"
+  },
+  "1371953122360718881": {
+    "en": "Open Live transcript, $DETAILS$. Summarizing call",
+    "official": "打开 Live 对话记录，$DETAILS$。正在总结通话",
+    "polished": "打开实时通话记录，$DETAILS$。正在总结通话",
+    "category": "terminology"
+  },
+  "1415724288286803907": {
+    "en": "Loading worktrees...",
+    "official": "正在加载工作树…",
+    "polished": "正在加载 Worktree…",
+    "category": "terminology"
+  },
+  "142578909468194506": {
+    "en": "Creating worktree for the forked conversation...",
+    "official": "正在为 Fork 对话创建工作树…",
+    "polished": "正在为分叉对话创建 Worktree…",
+    "category": "terminology"
+  },
+  "1439836475924895622": {
+    "en": "Authenticated via Enterprise Gateway",
+    "official": "已通过 Enterprise Gateway 进行身份验证",
+    "polished": "已通过企业网关（Enterprise Gateway）完成身份验证",
+    "reason": "英文残留：Enterprise Gateway 汉化",
+    "category": "untranslated"
+  },
+  "1459732371019239999": {
+    "en": "End Live chat",
+    "official": "结束 Live 对话",
+    "polished": "结束实时语音对话",
+    "category": "terminology"
+  },
+  "1464709816958483593": {
+    "en": "Configure built-in browser, link opening, and browser subagent preferences.",
+    "official": "配置内置浏览器、链接打开方式以及浏览器子代理偏好设置。",
+    "polished": "配置内置浏览器、链接打开方式以及浏览器子智能体偏好设置。",
+    "category": "terminology"
+  },
+  "1481175879386452442": {
+    "en": "Project + Worktree",
+    "official": "项目 + 工作树",
+    "polished": "项目 + Worktree",
+    "category": "terminology"
+  },
+  "1486516719008086482": {
+    "en": "Download this site as an app to get notified when the agent needs your attention or completes a task.",
+    "official": "将此网站作为应用下载，以便在智能体需要您注意或完成任务时接收通知。",
+    "polished": "将此网站安装为应用，以便在智能体需要您介入或完成任务时接收通知。",
+    "category": "machine-translation"
+  },
+  "1486604412873501128": {
+    "en": "Managed by Enterprise Gateway",
+    "official": "由 Enterprise Gateway 管理",
+    "polished": "由企业网关（Enterprise Gateway）管理",
+    "reason": "英文残留：Enterprise Gateway 汉化",
+    "category": "untranslated"
+  },
+  "1492035071041789118": {
+    "en": "Failed to upload skills.",
+    "official": "未能上传 skill。",
+    "polished": "未能上传技能。",
+    "category": "terminology"
+  },
+  "1505420770888318548": {
+    "en": "Happy holidays.",
+    "official": "Happy holidays.",
+    "polished": "节日快乐。",
+    "category": "untranslated"
+  },
+  "154416439850898166": {
+    "en": "Build with $PRODUCT_NAME$ Plugins",
+    "official": "Build with $PRODUCT_NAME$ 插件",
+    "polished": "基于 $PRODUCT_NAME$ 构建的插件",
+    "category": "terminology"
+  },
+  "1548340434086085997": {
+    "en": "New Worktree",
+    "official": "新建工作树",
+    "polished": "新建 Worktree",
+    "category": "terminology"
+  },
+  "1582732941036414601": {
+    "en": "$SKILL_NAME$ uploaded to Remote",
+    "official": "$SKILL_NAME$ 已上传到 Remote",
+    "polished": "$SKILL_NAME$ 已上传至远程",
+    "category": "terminology"
+  },
+  "1602762397242724322": {
+    "en": "Run in a new git worktree",
+    "official": "在新的 Git 工作树中运行",
+    "polished": "在新的 Git Worktree 中运行",
+    "category": "terminology"
+  },
+  "1635215943455963013": {
+    "en": "Skill",
+    "official": "Skill",
+    "polished": "技能",
+    "category": "untranslated"
+  },
+  "1654083655070063053": {
+    "en": "Skill",
+    "official": "Skill",
+    "polished": "技能",
+    "category": "untranslated"
+  },
+  "1665077751299714232": {
+    "en": "Skills",
+    "official": "Skill",
+    "polished": "技能",
+    "category": "terminology"
+  },
+  "1669312866762993269": {
+    "en": "Open the Swarm UI",
+    "official": "打开 Swarm UI",
+    "polished": "打开蜂群界面 (Swarm UI)",
+    "category": "terminology"
+  },
+  "1694889637426303234": {
+    "en": "Side Question",
+    "official": "支线提问",
+    "polished": "旁路提问",
+    "category": "terminology"
+  },
+  "1698854998205108508": {
+    "en": "Previous Worktrees",
+    "official": "以往工作树",
+    "polished": "历史 Worktree",
+    "category": "terminology"
+  },
+  "1704865761792652768": {
+    "en": "Build With Google plugins",
+    "official": "Build With Google 插件",
+    "polished": "使用 Google 构建插件",
+    "category": "terminology"
+  },
+  "1708166758008292802": {
+    "en": "Delete side question",
+    "official": "删除侧边提问",
+    "polished": "删除旁路提问",
+    "category": "terminology"
+  },
+  "1717116046286359578": {
+    "en": "New Worktree",
+    "official": "新建工作树",
+    "polished": "新建 Worktree",
+    "category": "terminology"
+  },
+  "1724555409514215762": {
+    "en": "Skills",
+    "official": "Skill",
+    "polished": "技能",
+    "category": "terminology"
+  },
+  "1742616042675024044": {
+    "en": "The conversation this was forked from is no longer available.",
+    "official": "作为此对话 Fork 来源的原对话已不再可用。",
+    "polished": "此对话所分叉自的原对话已不再可用。",
+    "category": "terminology"
+  },
+  "1763579913065328626": {
+    "en": "Web browsers can't be controlled by Computer Use. Browser Use is disabled by your organization's administrator.",
+    "official": "计算机使用无法控制网页浏览器。您的组织管理员已停用浏览器使用。",
+    "polished": "电脑操控无法控制网页浏览器。您的组织管理员已禁用浏览器操控。",
+    "category": "machine-translation"
+  },
+  "1768559392362907698": {
+    "en": "This skill was force disabled.",
+    "official": "此 skill 已被强制停用。",
+    "polished": "此技能已被强制停用。",
+    "category": "terminology"
+  },
+  "1791573089622865751": {
+    "en": "Previous side question",
+    "official": "上一个侧边提问",
+    "polished": "上一个旁路提问",
+    "category": "terminology"
+  },
+  "183227162655907081": {
+    "en": "Review plans and walkthroughs",
+    "official": "审查计划和变更回顾",
+    "polished": "审阅实施方案与执行总结",
+    "category": "machine-translation"
+  },
+  "1838988485764442570": {
+    "en": "Delete side question: $QUESTION_TITLE$",
+    "official": "删除分支问题：$QUESTION_TITLE$",
+    "polished": "删除旁路提问：$QUESTION_TITLE$",
+    "category": "terminology"
+  },
+  "1868782717819164951": {
+    "en": "Manage Hooks",
+    "official": "管理 Hook",
+    "polished": "管理钩子",
+    "category": "terminology"
+  },
+  "189114730268486542": {
+    "en": "Generating worktree name took > 7 seconds",
+    "official": "生成工作树名称耗时超过 7 秒",
+    "polished": "生成 Worktree 名称耗时超过 7 秒",
+    "category": "terminology"
+  },
+  "1912834223665794401": {
+    "en": "Browser Use suggestion",
+    "official": "浏览器使用建议",
+    "polished": "浏览器操控建议",
+    "category": "machine-translation"
+  },
+  "1957207747369840083": {
+    "en": "Creating workspace for the forked conversation...",
+    "official": "正在为 Fork 对话创建工作区…",
+    "polished": "正在为分叉对话创建工作区…",
+    "category": "terminology"
+  },
+  "2047083687876253268": {
+    "en": "Hooks",
+    "official": "Hook",
+    "polished": "钩子",
+    "category": "terminology"
+  },
+  "2062823507774010226": {
+    "en": "Open in Hub",
+    "official": "在 Hub 中打开",
+    "polished": "在主界面中打开",
+    "reason": "术语统一：Hub -> 主界面",
+    "category": "terminology"
+  },
+  "2068374725948074906": {
+    "en": "Open Subagent: $TITLE$ ($SUBTITLE$)",
+    "official": "打开子代理：$TITLE$（$SUBTITLE$）",
+    "polished": "打开子智能体：$TITLE$（$SUBTITLE$）",
+    "category": "terminology"
+  },
+  "2105700270714018928": {
+    "en": "Worktree",
+    "official": "工作树",
+    "polished": "Worktree",
+    "category": "terminology"
+  },
+  "2146889289189398720": {
+    "en": "Include Jetski default plugins",
+    "official": "Include Jetski default plugins",
+    "polished": "包含 Jetski 默认插件",
+    "category": "untranslated"
+  },
+  "2218500472292982337": {
+    "en": "Delete Side Question",
+    "official": "删除分支问题",
+    "polished": "删除旁路提问",
+    "category": "terminology"
+  },
+  "2220449887983046778": {
+    "en": "Hook will only trigger if the tool name matches $TOOL_NAME$.",
+    "official": "仅当工具名称与 $TOOL_NAME$ 匹配时才会触发 Hook。",
+    "polished": "仅当工具名称与 $TOOL_NAME$ 匹配时才会触发钩子。",
+    "category": "terminology"
+  },
+  "2288049625524195946": {
+    "en": "Side Question Selection",
+    "official": "针对所选内容提出侧边问题",
+    "polished": "针对所选内容发起旁路提问",
+    "category": "terminology"
+  },
+  "2407281281170590090": {
+    "en": "Select Worktree ($SHORTCUT$)",
+    "official": "选择工作树（$SHORTCUT$）",
+    "polished": "选择 Worktree（$SHORTCUT$）",
+    "category": "terminology"
+  },
+  "2410118472580263897": {
+    "en": "Send a message in the main conversation first to start a side question",
+    "official": "请先在主对话中发送消息，再发起附带问题",
+    "polished": "请先在主对话中发送消息，再发起旁路提问",
+    "category": "terminology"
+  },
+  "2415681087207233609": {
+    "en": "Steer while it works…",
+    "official": "在处理时随时引导…",
+    "polished": "在运行期间随时引导…",
+    "category": "machine-translation"
+  },
+  "24281958559488511": {
+    "en": "No previous worktrees",
+    "official": "暂无以往工作树",
+    "polished": "暂无历史 Worktree",
+    "category": "terminology"
+  },
+  "2430632182440750801": {
+    "en": "Enable Recommended Skills",
+    "official": "启用推荐的 Skill",
+    "polished": "启用推荐技能",
+    "category": "terminology"
+  },
+  "2444026603323087585": {
+    "en": "No skills or rules match this filter.",
+    "official": "没有符合此筛选条件的 skill 或规则。",
+    "polished": "没有符合此筛选条件的技能或规则。",
+    "category": "terminology"
+  },
+  "250988847003766180": {
+    "en": "Browse and enable plugins from the Build With Google catalog.",
+    "official": "浏览并启用 Build With Google 目录中的插件。",
+    "polished": "浏览并启用“使用 Google 构建”目录中的插件。",
+    "category": "terminology"
+  },
+  "2545009992846490932": {
+    "en": "The browser subagent has been disabled by your administrator. Contact your administrator to enable browser use.",
+    "official": "浏览器子代理已被您的管理员禁用。请联系管理员以启用浏览器使用。",
+    "polished": "浏览器子智能体已被您的管理员禁用。请联系管理员以启用浏览器操控。",
+    "category": "machine-translation"
+  },
+  "2556352930052056472": {
+    "en": "Fork Environment Notice",
+    "official": "Fork 环境通知",
+    "polished": "分叉环境提示",
+    "category": "terminology"
+  },
+  "2570677119088960143": {
+    "en": "Manage hooks",
+    "official": "管理 Hook",
+    "polished": "管理钩子",
+    "category": "terminology"
+  },
+  "2613560453734556199": {
+    "en": "Creates a git worktree of this repository, with a working copy of its own.",
+    "official": "为此代码库创建 Git 工作树，并带有独立的工作副本。",
+    "polished": "为此代码库创建 Git Worktree，并带有独立的工作副本。",
+    "category": "terminology"
+  },
+  "2628374525591031608": {
+    "en": "Build With Google plugins",
+    "official": "Build With Google 插件",
+    "polished": "使用 Google 构建插件",
+    "category": "terminology"
+  },
+  "2648440210151250195": {
+    "en": "Agent Hooks Configuration",
+    "official": "智能体 Hook 配置",
+    "polished": "智能体钩子配置",
+    "category": "terminology"
+  },
+  "2656785593861803943": {
+    "en": "Select ABFS Workspace (Beta)",
+    "official": "Select ABFS Workspace (Beta)",
+    "polished": "选择 ABFS 工作区（测试版）",
+    "category": "untranslated"
+  },
+  "2658821995623038895": {
+    "en": "Start Live Chat",
+    "official": "开启 Live 对话",
+    "polished": "开启实时语音对话",
+    "category": "terminology"
+  },
+  "2668471613616466442": {
+    "en": "You cannot sign out from Remote Control. Please sign out on your local application.",
+    "official": "您无法通过 Remote Control 退出账号。请在本地应用中退出账号。",
+    "polished": "无法在远程控制端退出登录。请在本地客户端中退出账号。",
+    "category": "terminology"
+  },
+  "2734620867217301415": {
+    "en": "Upload skill",
+    "official": "上传 skill",
+    "polished": "上传技能",
+    "category": "terminology"
+  },
+  "2740638129873060329": {
+    "en": "Skill",
+    "official": "Skill",
+    "polished": "技能",
+    "category": "untranslated"
+  },
+  "2758011668564940734": {
+    "en": "Stop side question",
+    "official": "停止分支问题",
+    "polished": "停止旁路提问",
+    "category": "terminology"
+  },
+  "2769969214876537805": {
+    "en": "Creating worktree",
+    "official": "正在创建工作树",
+    "polished": "正在创建 Worktree",
+    "category": "terminology"
+  },
+  "2790504300852941452": {
+    "en": "Send a message in the main conversation first to start a side question",
+    "official": "如要发起支线提问，请先在主对话中发送一条消息",
+    "polished": "如要发起旁路提问，请先在主对话中发送一条消息",
+    "category": "terminology"
+  },
+  "2796812634413325618": {
+    "en": "Side Question",
+    "official": "支线提问",
+    "polished": "旁路提问",
+    "category": "terminology"
+  },
+  "2869222698086946884": {
+    "en": "Verification required",
+    "official": "Verification required",
+    "polished": "需要验证",
+    "category": "untranslated"
+  },
+  "2888882353676150196": {
+    "en": "Small holiday details through Jan 1",
+    "official": "截至 1 月 1 日的节日小细节",
+    "polished": "截至 1 月 1 日的节日小彩蛋",
+    "category": "machine-translation"
+  },
+  "2895392879726245310": {
+    "en": "Jetski Chat",
+    "official": "Jetski Chat",
+    "polished": "Jetski 对话",
+    "category": "untranslated"
+  },
+  "2911084723948437521": {
+    "en": "Computer Use",
+    "official": "计算机使用",
+    "polished": "电脑操控",
+    "category": "machine-translation"
+  },
+  "2932817065856281904": {
+    "en": "Failed to delete side question",
+    "official": "未能删除侧边提问",
+    "polished": "未能删除旁路提问",
+    "category": "terminology"
+  },
+  "2949534553838372405": {
+    "en": "Pay only for the tokens you use, billed through Gemini platform API.",
+    "official": "仅为您使用的 token 付费，通过 Gemini platform API 结算。",
+    "polished": "仅按实际使用的 Token 付费，通过 Gemini 平台 API 结算。",
+    "reason": "英文残留：platform 汉化并润色",
+    "category": "untranslated"
+  },
+  "302331570292889832": {
+    "en": "Worktrees are available for Git repositories",
+    "official": "工作树适用于 Git 代码库",
+    "polished": "Worktree 适用于 Git 代码库",
+    "category": "terminology"
+  },
+  "3049819754268859503": {
+    "en": "Next side question",
+    "official": "下一个侧边提问",
+    "polished": "下一个旁路提问",
+    "category": "terminology"
+  },
+  "309635536821332765": {
+    "en": "Skills",
+    "official": "Skill",
+    "polished": "技能",
+    "category": "terminology"
+  },
+  "3125755353508219238": {
+    "en": "Ready to review",
+    "official": "准备好进行审查",
+    "polished": "待审阅",
+    "category": "machine-translation"
+  },
+  "3183428308451770292": {
+    "en": "Include Jetski default plugins",
+    "official": "Include Jetski default plugins",
+    "polished": "包含 Jetski 默认插件",
+    "category": "untranslated"
+  },
+  "321830803198260463": {
+    "en": "Drive",
+    "official": "Drive",
+    "polished": "云端硬盘",
+    "category": "untranslated"
+  },
+  "3218664784443099055": {
+    "en": "Base branch for new worktree",
+    "official": "新工作树的基础分支",
+    "polished": "新 Worktree 的基础分支",
+    "category": "terminology"
+  },
+  "3273122441657054606": {
+    "en": "Configure default behaviors, skills, and MCP servers.",
+    "official": "配置默认行为、skill 和 MCP 服务器。",
+    "polished": "配置默认行为、技能和 MCP 服务器。",
+    "category": "terminology"
+  },
+  "3295380585854868390": {
+    "en": "Computer Use",
+    "official": "计算机使用",
+    "polished": "电脑操控",
+    "category": "machine-translation"
+  },
+  "3314167148783971305": {
+    "en": "Browser Use",
+    "official": "浏览器使用",
+    "polished": "浏览器操控",
+    "category": "machine-translation"
+  },
+  "3365267151611536787": {
+    "en": "Side Question Conversation Log",
+    "official": "支线提问对话记录",
+    "polished": "旁路提问对话记录",
+    "category": "terminology"
+  },
+  "3373756209692544891": {
+    "en": "Browse and enable plugins from the Build With Google catalog.",
+    "official": "浏览并启用 Build With Google 目录中的插件。",
+    "polished": "浏览并启用“使用 Google 构建”目录中的插件。",
+    "category": "terminology"
+  },
+  "3377173414733806802": {
+    "en": "Delete Side Question",
+    "official": "删除支线提问",
+    "polished": "删除旁路提问",
+    "category": "terminology"
+  },
+  "3392545192889285421": {
+    "en": "Forked conversation ready",
+    "official": "Fork 对话已就绪",
+    "polished": "分叉对话已就绪",
+    "category": "terminology"
+  },
+  "3414749018718649094": {
+    "en": "Are you sure you want to delete this side question? This action cannot be undone.",
+    "official": "确定要删除此支线提问吗？此操作无法撤销。",
+    "polished": "确定要删除此旁路提问吗？此操作无法撤销。",
+    "category": "terminology"
+  },
+  "3457079086798875210": {
+    "en": "Manage hooks",
+    "official": "管理 Hook",
+    "polished": "管理钩子",
+    "category": "terminology"
+  },
+  "3482272864804512862": {
+    "en": "Hooks run local commands automatically during agent lifecycle events with access to conversation context. Review commands before installing.",
+    "official": "Hook 会在智能体生命周期事件发生时自动运行本地命令，并可访问对话上下文。请在安装前检查命令。",
+    "polished": "钩子会在智能体生命周期事件发生时自动运行本地命令，并可访问对话上下文。请在安装前检查命令。",
+    "category": "terminology"
+  },
+  "3516446247727776766": {
+    "en": "Open Live transcript, $DETAILS$. $SUMMARY$",
+    "official": "打开 Live 对话记录，$DETAILS$。$SUMMARY$",
+    "polished": "打开实时通话记录，$DETAILS$。$SUMMARY$",
+    "category": "terminology"
+  },
+  "3529977903089265544": {
+    "en": "Side Question",
+    "official": "支线提问",
+    "polished": "旁路提问",
+    "category": "terminology"
+  },
+  "3556924875677985515": {
+    "en": "Plugins are packaged collections of skills and MCPs to help the Agent work with Google developer products. You can always change your choices in Settings.",
+    "official": "插件是打包整合的 skill 和 MCP 集合，可帮助智能体配合使用 Google 开发者产品。您随时可以在“设置”中更改选择。",
+    "polished": "插件是打包整合的技能和 MCP 集合，可帮助智能体配合使用 Google 开发者产品。您随时可以在“设置”中更改选择。",
+    "category": "terminology"
+  },
+  "3567840875651875848": {
+    "en": "Automatically create a new $VCS_TYPE$ workspace when the conversation starts, Worktree from $GIT_RESOURCES$",
+    "official": "在对话开始时自动创建新的 $VCS_TYPE$ 工作区，并基于 $GIT_RESOURCES$ 创建工作树",
+    "polished": "在对话开始时自动创建新的 $VCS_TYPE$ 工作区，并基于 $GIT_RESOURCES$ 创建 Worktree",
+    "category": "terminology"
+  },
+  "3578398389163807654": {
+    "en": "Create ABFS Workspace (Beta)",
+    "official": "Create ABFS Workspace (Beta)",
+    "polished": "创建 ABFS 工作区（测试版）",
+    "category": "untranslated"
+  },
+  "3670829856248243344": {
+    "en": "Failed to start side question",
+    "official": "未能启动侧边提问",
+    "polished": "未能启动旁路提问",
+    "category": "terminology"
+  },
+  "3688457637937056195": {
+    "en": "Allow/deny agent browser actuation access to specific URLs.",
+    "official": "允许或拒绝代理对特定 URL 的浏览器操作访问。",
+    "polished": "允许或拒绝智能体在浏览器中访问并操作特定 URL。",
+    "category": "machine-translation"
+  },
+  "3688837474567996428": {
+    "en": "Hide holiday hat",
+    "official": "Hide holiday hat",
+    "polished": "隐藏节日帽",
+    "category": "untranslated"
+  },
+  "3735304509536258114": {
+    "en": "Hooks",
+    "official": "Hook",
+    "polished": "钩子",
+    "category": "terminology"
+  },
+  "373784612147030733": {
+    "en": "Gemini platform API",
+    "official": "Gemini platform API",
+    "polished": "Gemini 平台 API",
+    "reason": "英文残留：platform 汉化",
+    "category": "untranslated"
+  },
+  "3755944629760529480": {
+    "en": "Hook commands could not be loaded for preview.",
+    "official": "无法加载 Hook 命令以供预览。",
+    "polished": "无法加载钩子命令以供预览。",
+    "category": "terminology"
+  },
+  "3815336122832076675": {
+    "en": "Plans the work, makes design decisions, and reviews the result. Pick a top-tier model. You can also pick one per conversation from the Orchestrator row in the model menu.",
+    "official": "负责规划任务、制定设计决策并审核结果。请选择顶级模型。您也可以从模型菜单的“Orchestrator”行中为每个对话单独选择模型。",
+    "polished": "负责规划任务、制定设计决策并审阅结果。请选择顶级模型。您也可以在模型菜单的“编排器”行中为每个对话单独指定模型。",
+    "category": "terminology"
+  },
+  "3838626946492128808": {
+    "en": "This project uses Firebase. Do you want to download the Firebase skill?",
+    "official": "此项目使用 Firebase。要下载 Firebase skill 吗？",
+    "polished": "此项目使用 Firebase。要下载 Firebase 技能 吗？",
+    "category": "terminology"
+  },
+  "3897632651966376851": {
+    "en": "Authenticated via Enterprise Gateway",
+    "official": "已通过 Enterprise Gateway 进行身份验证",
+    "polished": "已通过企业网关（Enterprise Gateway）完成身份验证",
+    "reason": "英文残留：Enterprise Gateway 汉化",
+    "category": "untranslated"
+  },
+  "3939941833861745482": {
+    "en": "Review hooks before enabling",
+    "official": "启用前请检查 Hook",
+    "polished": "启用前请检查钩子",
+    "category": "terminology"
+  },
+  "3960596784047233995": {
+    "en": "Choose whether to be notified when the agent needs your attention or completes a task.",
+    "official": "选择是否在智能体需要您注意或完成任务时接收通知。",
+    "polished": "选择是否在智能体需要您介入或完成任务时接收通知。",
+    "category": "machine-translation"
+  },
+  "3960601432440575749": {
+    "en": "Billing is not enabled for your organization. Please ask your administrator to review billing in the Gemini Admin Console at $BILLING_URL$.",
+    "official": "Billing is not enabled for your organization. Please ask your administrator to review billing in the Gemini Admin Console at $BILLING_URL$.",
+    "polished": "您的组织尚未启用结算功能。请联系管理员前往 Gemini 管理控制台（$BILLING_URL$）检查结算设置。",
+    "category": "untranslated"
+  },
+  "3960972397127362597": {
+    "en": "Failed to delete skill.",
+    "official": "未能删除 skill。",
+    "polished": "未能删除技能。",
+    "category": "terminology"
+  },
+  "3972207550325075005": {
+    "en": "$BROWSER_NAME$ can't be controlled by Computer Use. Set up Browser Use in Browser Settings to handle web pages.",
+    "official": "计算机使用无法控制 $BROWSER_NAME$。请在“浏览器设置”中设置浏览器使用，以处理网页。",
+    "polished": "电脑操控无法控制 $BROWSER_NAME$。请在“浏览器设置”中配置浏览器操控以处理网页。",
+    "category": "machine-translation"
+  },
+  "398118953661249727": {
+    "en": "Worktree from $GIT_RESOURCES$",
+    "official": "基于 $GIT_RESOURCES$ 创建工作树",
+    "polished": "基于 $GIT_RESOURCES$ 创建 Worktree",
+    "category": "terminology"
+  },
+  "4015527516346815328": {
+    "en": "Failed to send side question",
+    "official": "未能发送侧边提问",
+    "polished": "未能发送旁路提问",
+    "category": "terminology"
+  },
+  "4037863497065785508": {
+    "en": "See less in Plugins",
+    "official": "在“插件”中显示更少",
+    "polished": "收起“插件”",
+    "reason": "机翻润色：统一“收起”表述",
+    "category": "machine-translation"
+  },
+  "4068090945608133086": {
+    "en": "Seasonal touches",
+    "official": "季节性点缀",
+    "polished": "节日彩蛋",
+    "category": "machine-translation"
+  },
+  "409569015970416058": {
+    "en": "Side Question:",
+    "official": "支线提问：",
+    "polished": "旁路提问：",
+    "category": "terminology"
+  },
+  "4107056277851368313": {
+    "en": "The server returned no conversation to fork into.",
+    "official": "服务器未返回可用于 Fork 的对话。",
+    "polished": "服务器未返回可供分叉的对话。",
+    "category": "terminology"
+  },
+  "4132141885434185931": {
+    "en": "Create a JJ worktree",
+    "official": "创建 JJ 工作树",
+    "polished": "创建 JJ Worktree",
+    "category": "terminology"
+  },
+  "4284534113413315748": {
+    "en": "Workforce Identity Federation URL",
+    "official": "Workforce Identity Federation URL",
+    "polished": "员工身份联合 (WIF) 网址",
+    "category": "untranslated"
+  },
+  "4287271745350555544": {
+    "en": "Learn more",
+    "official": "Learn more",
+    "polished": "了解更多",
+    "category": "untranslated"
+  },
+  "4289831018846907517": {
+    "en": "Side Questions",
+    "official": "分支问题",
+    "polished": "旁路提问",
+    "category": "terminology"
+  },
+  "431086508292601536": {
+    "en": "Try Knowledge Work",
+    "official": "试用 Knowledge Work",
+    "polished": "体验知识办公模式",
+    "category": "terminology"
+  },
+  "4329082933211538748": {
+    "en": "Rules, skills, plugins, and MCP servers",
+    "official": "规则、skill、插件和 MCP 服务器",
+    "polished": "规则、技能、插件和 MCP 服务器",
+    "category": "terminology"
+  },
+  "4368438958473739140": {
+    "en": "Stop Subagent",
+    "official": "停止子代理",
+    "polished": "停止子智能体",
+    "category": "terminology"
+  },
+  "436969783471654159": {
+    "en": "End Live chat",
+    "official": "结束 Live 对话",
+    "polished": "结束实时语音对话",
+    "category": "terminology"
+  },
+  "4379450862681826652": {
+    "en": "Creating worktree",
+    "official": "正在创建工作树",
+    "polished": "正在创建 Worktree",
+    "category": "terminology"
+  },
+  "4394015998623934741": {
+    "en": "Loading PDF viewer",
+    "official": "Loading PDF viewer",
+    "polished": "正在加载 PDF 查看器",
+    "category": "untranslated"
+  },
+  "4409008099026855897": {
+    "en": "A personal skill named $SKILL_NAME$ already exists. Replace it with the selected folder?",
+    "official": "已存在名为“$SKILL_NAME$”的个人 skill。要使用所选文件夹将其替换吗？",
+    "polished": "已存在名为“$SKILL_NAME$”的个人技能。要使用所选文件夹将其替换吗？",
+    "category": "terminology"
+  },
+  "442996817878007429": {
+    "en": "Side Question",
+    "official": "侧边提问",
+    "polished": "旁路提问",
+    "category": "terminology"
+  },
+  "4444417941943065297": {
+    "en": "$START_LABEL$Forked from$END_LABEL$$START_PARENT$Deleted conversation$END_PARENT$",
+    "official": "$START_LABEL$Fork 自$END_LABEL$$START_PARENT$已删除的对话$END_PARENT$",
+    "polished": "$START_LABEL$分叉自$END_LABEL$$START_PARENT$已删除的对话$END_PARENT$",
+    "category": "terminology"
+  },
+  "4453106126097889089": {
+    "en": "Cannot continue a subagent's side question as a new conversation",
+    "official": "无法将子智能体的支线提问作为新对话继续",
+    "polished": "无法将子智能体的旁路提问作为新对话继续",
+    "category": "terminology"
+  },
+  "4455215094575418710": {
+    "en": "Bring rules, skills, MCP servers, and recent local chats from other coding apps into $PRODUCT_NAME$.",
+    "official": "将其他编程应用中的规则、skill、MCP 服务器和近期本地对话导入 $PRODUCT_NAME$。",
+    "polished": "将其他编程应用中的规则、技能、MCP 服务器和近期本地对话导入 $PRODUCT_NAME$。",
+    "category": "terminology"
+  },
+  "4558348533194489494": {
+    "en": "Live chat in progress",
+    "official": "Live 对话进行中",
+    "polished": "实时语音对话进行中",
+    "category": "terminology"
+  },
+  "4580106963128844994": {
+    "en": "Reconnect this machine to view or manage its plugins, skills, and servers.",
+    "official": "请重新连接此机器，以查看或管理其插件、Skill 和服务器。",
+    "polished": "请重新连接此机器，以查看或管理其插件、技能和服务器。",
+    "category": "terminology"
+  },
+  "464324435075150305": {
+    "en": "Downloads, in progress",
+    "official": "下载内容，正在进行",
+    "polished": "下载（进行中）",
+    "category": "machine-translation"
+  },
+  "4647701045091369649": {
+    "en": "{COUNT, plural, =1 {1 result} other {# results}}",
+    "official": "{COUNT, plural, =1 {1 result} other {# results}}",
+    "polished": "{COUNT, plural, =1 {1 条结果} other {# 条结果}}",
+    "category": "untranslated"
+  },
+  "4679483982299041330": {
+    "en": "Open $SKILL_NAME$ skill",
+    "official": "打开 $SKILL_NAME$ skill",
+    "polished": "打开 $SKILL_NAME$ 技能",
+    "category": "terminology"
+  },
+  "468616680935645060": {
+    "en": "Hook will only trigger if the tool name matches $FIRST_TOOL$ or $SECOND_TOOL$.",
+    "official": "仅当工具名称与 $FIRST_TOOL$ 或 $SECOND_TOOL$ 匹配时才会触发 Hook。",
+    "polished": "仅当工具名称与 $FIRST_TOOL$ 或 $SECOND_TOOL$ 匹配时才会触发钩子。",
+    "category": "terminology"
+  },
+  "4787858048430945123": {
+    "en": "Retry",
+    "official": "Retry",
+    "polished": "重试",
+    "category": "untranslated"
+  },
+  "4862630312521297663": {
+    "en": "Allow Gemini to notify you when the agent needs your attention or completes a task.",
+    "official": "允许 Gemini 在智能体需要您注意或完成任务时通知您。",
+    "polished": "允许 Gemini 在智能体需要您介入或完成任务时发送通知。",
+    "category": "machine-translation"
+  },
+  "4870730673033672737": {
+    "en": "Minimize side question",
+    "official": "最小化侧边提问",
+    "polished": "最小化旁路提问",
+    "category": "terminology"
+  },
+  "4955690657014621368": {
+    "en": "No model specified for Battle Mode, falling back to use current selected model",
+    "official": "未为 Battle Mode 指定模型，将回退使用当前所选模型",
+    "polished": "未为竞技模式（Battle Mode）指定模型，将回退使用当前所选模型",
+    "reason": "英文残留：Battle Mode 汉化",
+    "category": "untranslated"
+  },
+  "4963640290267131991": {
+    "en": "Add Hook Card",
+    "official": "添加 Hook 卡片",
+    "polished": "添加钩子卡片",
+    "category": "terminology"
+  },
+  "4984336197835484524": {
+    "en": "Default uses server-managed routing and Orchestrator quota. Custom pins specific models for orchestration and execution.",
+    "official": "“默认”模式使用服务器管理的路由和 Orchestrator 配额。“自定义”模式会为编排和执行固定特定模型。",
+    "polished": "“默认”模式使用服务端托管路由和编排器配额。“自定义”模式可为编排与执行阶段固定指定模型。",
+    "category": "terminology"
+  },
+  "4988015752949034730": {
+    "en": "Computer",
+    "official": "计算机",
+    "polished": "电脑操控",
+    "category": "terminology"
+  },
+  "4992809003788620417": {
+    "en": "Orchestrator model selection",
+    "official": "Orchestrator 模型选择",
+    "polished": "编排器模型选择",
+    "category": "terminology"
+  },
+  "4999342719279026355": {
+    "en": "Hook will trigger if any tool is executed.",
+    "official": "执行任何工具时都会触发 Hook。",
+    "polished": "执行任何工具时都会触发钩子。",
+    "category": "terminology"
+  },
+  "5028056843996451242": {
+    "en": "Choose the models Orchestrator uses. A larger, smarter orchestrator model with a faster, cheaper executor gives high quality for fewer tokens.",
+    "official": "选择 Orchestrator 使用的模型。将规模更大、更智能的 Orchestrator 模型与速度更快、成本更低的执行器搭配使用，可用更少的 token 获得高质量结果。",
+    "polished": "选择编排器使用的模型。将能力更强的编排模型与速度更快、成本更低的执行模型搭配使用，可以更少的 Token 获得高质量结果。",
+    "category": "terminology"
+  },
+  "5032227323049234762": {
+    "en": "Skill",
+    "official": "Skill",
+    "polished": "技能",
+    "category": "untranslated"
+  },
+  "5074520778249184736": {
+    "en": "JJ worktree",
+    "official": "JJ 工作树",
+    "polished": "JJ Worktree",
+    "category": "terminology"
+  },
+  "5075226282472006133": {
+    "en": "Replace Skill",
+    "official": "替换 Skill",
+    "polished": "替换技能",
+    "category": "terminology"
+  },
+  "5085761502468524467": {
+    "en": "Hook",
+    "official": "Hook",
+    "polished": "钩子",
+    "category": "untranslated"
+  },
+  "5094878788831137790": {
+    "en": "Skills",
+    "official": "Skill",
+    "polished": "技能",
+    "category": "terminology"
+  },
+  "5107656771384150240": {
+    "en": "Review skill before installing",
+    "official": "安装前请检查 skill",
+    "polished": "安装前请检查技能",
+    "category": "terminology"
+  },
+  "5150688402998109337": {
+    "en": "Build With Google Plugins",
+    "official": "Build With Google 插件",
+    "polished": "使用 Google 构建插件",
+    "category": "terminology"
+  },
+  "5198712109435956956": {
+    "en": "Skills ($COUNT$)",
+    "official": "Skill（$COUNT$）",
+    "polished": "技能（$COUNT$）",
+    "category": "terminology"
+  },
+  "5215477903173066018": {
+    "en": "Stalled",
+    "official": "已卡住",
+    "polished": "已停滞",
+    "category": "machine-translation"
+  },
+  "5240692306560657570": {
+    "en": "Live chat",
+    "official": "Live 对话",
+    "polished": "实时语音对话",
+    "category": "terminology"
+  },
+  "5254717736210160504": {
+    "en": "Hooks",
+    "official": "Hook",
+    "polished": "钩子",
+    "category": "terminology"
+  },
+  "5332136610887093446": {
+    "en": "Fork warning",
+    "official": "Fork 警告",
+    "polished": "分叉警告",
+    "category": "terminology"
+  },
+  "5476567119343972066": {
+    "en": "Unknown Worktree",
+    "official": "未知工作树",
+    "polished": "未知 Worktree",
+    "category": "terminology"
+  },
+  "5518663260932931515": {
+    "en": "Always Proceed",
+    "official": "总是直接继续",
+    "polished": "始终自动执行",
+    "category": "machine-translation"
+  },
+  "5532176838636391839": {
+    "en": "Staged index changes and working tree changes",
+    "official": "已暂存的索引更改和工作树更改",
+    "polished": "已暂存的索引更改和工作区更改",
+    "category": "terminology"
+  },
+  "557993285784465280": {
+    "en": "Web browsers can't be controlled by Computer Use. Browser Use isn't available to handle web pages right now.",
+    "official": "计算机使用无法控制网页浏览器。浏览器使用目前无法处理网页。",
+    "polished": "电脑操控无法控制网页浏览器。浏览器操控当前无法处理网页。",
+    "category": "machine-translation"
+  },
+  "564128384943134174": {
+    "en": "Cannot revert messages from before this conversation was forked",
+    "official": "无法还原此对话 Fork 之前的消息",
+    "polished": "无法还原此对话分叉之前的消息",
+    "category": "terminology"
+  },
+  "568935184814983467": {
+    "en": "Loading skills…",
+    "official": "正在加载 skill…",
+    "polished": "正在加载技能…",
+    "category": "terminology"
+  },
+  "5843977192032483480": {
+    "en": "Side question answered.",
+    "official": "支线提问已回答。",
+    "polished": "旁路提问已回答。",
+    "category": "terminology"
+  },
+  "5853071186690240431": {
+    "en": "Worktree Name",
+    "official": "工作树名称",
+    "polished": "Worktree 名称",
+    "category": "terminology"
+  },
+  "5875758109096363730": {
+    "en": "No skills available",
+    "official": "暂无可用 skill",
+    "polished": "暂无可用技能",
+    "category": "terminology"
+  },
+  "5883988248753959237": {
+    "en": "When enabled, the agent will include default plugins, including default skills.",
+    "official": "When enabled, the agent will include default plugins, including default skills.",
+    "polished": "启用后，智能体将自动加载默认插件（包含默认技能）。",
+    "category": "untranslated"
+  },
+  "5888199544393789099": {
+    "en": "Side Question",
+    "official": "侧边提问",
+    "polished": "旁路提问",
+    "category": "terminology"
+  },
+  "5912747102552994874": {
+    "en": "Upload $SKILL_NAME$ to Remote",
+    "official": "将 $SKILL_NAME$ 上传到 Remote",
+    "polished": "将 $SKILL_NAME$ 上传至远程",
+    "category": "terminology"
+  },
+  "6033578326721289635": {
+    "en": "Unable to load PDF viewer.",
+    "official": "Unable to load PDF viewer.",
+    "polished": "无法加载 PDF 查看器。",
+    "category": "untranslated"
+  },
+  "6047998254721541805": {
+    "en": "Side Question",
+    "official": "侧边提问",
+    "polished": "旁路提问",
+    "category": "terminology"
+  },
+  "6049753437173629103": {
+    "en": "Browser is currently being operated by this conversation in another Hub window",
+    "official": "此对话当前正在另一个 Hub 窗口中操作浏览器",
+    "polished": "此对话当前正在另一个主界面窗口中操作浏览器",
+    "reason": "术语统一：Hub -> 主界面",
+    "category": "terminology"
+  },
+  "6071859668626475593": {
+    "en": "Enjoy the reset! Happy holidays.",
+    "official": "Enjoy the reset! Happy holidays.",
+    "polished": "尽享额度重置！节日快乐。",
+    "category": "untranslated"
+  },
+  "6121710015130243999": {
+    "en": "Worktree Branches",
+    "official": "工作树分支",
+    "polished": "Worktree 分支",
+    "category": "terminology"
+  },
+  "6136840872235017132": {
+    "en": "The Hub sent an unexpected response.",
+    "official": "Hub 返回了意外的响应。",
+    "polished": "主界面返回了意外响应。",
+    "reason": "术语统一：Hub -> 主界面",
+    "category": "terminology"
+  },
+  "6147261135122354690": {
+    "en": "Side Question",
+    "official": "侧边提问",
+    "polished": "旁路提问",
+    "category": "terminology"
+  },
+  "6154465829300428302": {
+    "en": "Delete Side Question",
+    "official": "删除支线提问",
+    "polished": "删除旁路提问",
+    "category": "terminology"
+  },
+  "6159224823943407098": {
+    "en": "Delete Hook",
+    "official": "删除 Hook",
+    "polished": "删除钩子",
+    "category": "terminology"
+  },
+  "6231079967881083270": {
+    "en": "Always Proceed",
+    "official": "总是直接继续",
+    "polished": "始终自动执行",
+    "category": "machine-translation"
+  },
+  "6297800606829988620": {
+    "en": "Hook with this name already exists",
+    "official": "此名称的 Hook 已存在",
+    "polished": "此名称的钩子已存在",
+    "category": "terminology"
+  },
+  "6306581323244284845": {
+    "en": "Creating Fork...",
+    "official": "正在创建 Fork…",
+    "polished": "正在创建分叉…",
+    "category": "terminology"
+  },
+  "6311365103524291722": {
+    "en": "Managed by Enterprise Gateway",
+    "official": "由 Enterprise Gateway 管理",
+    "polished": "由企业网关（Enterprise Gateway）管理",
+    "reason": "英文残留：Enterprise Gateway 汉化",
+    "category": "untranslated"
+  },
+  "6317483305845020346": {
+    "en": "Skill",
+    "official": "Skill",
+    "polished": "技能",
+    "category": "untranslated"
+  },
+  "6333613124041484953": {
+    "en": "Holiday gift",
+    "official": "Holiday gift",
+    "polished": "节日赠礼",
+    "category": "untranslated"
+  },
+  "633805722597739376": {
+    "en": "Failed to create worktree",
+    "official": "未能创建工作树",
+    "polished": "未能创建 Worktree",
+    "category": "terminology"
+  },
+  "6342091158383175442": {
+    "en": "Worktrees are a git feature. This folder is shared as is.",
+    "official": "工作树是 Git 的一项功能。此文件夹按原样共享。",
+    "polished": "Worktree 是 Git 的原生功能。此文件夹将直接共享使用。",
+    "category": "machine-translation"
+  },
+  "6349591039363328137": {
+    "en": "Fork Conversation",
+    "official": "Fork 对话",
+    "polished": "分叉对话",
+    "category": "terminology"
+  },
+  "6350855955167697885": {
+    "en": "Fork in New Git Worktree",
+    "official": "在新 Git 工作树中 Fork",
+    "polished": "在新建 Git Worktree 中分叉",
+    "category": "terminology"
+  },
+  "6379015616823844897": {
+    "en": "Select Worktree",
+    "official": "选择工作树",
+    "polished": "选择 Worktree",
+    "category": "terminology"
+  },
+  "6410200868372536873": {
+    "en": "Add Skill",
+    "official": "添加 Skill",
+    "polished": "添加技能",
+    "category": "terminology"
+  },
+  "644500582067962981": {
+    "en": "Are you sure you want to delete this hook card?",
+    "official": "确定要删除此 Hook 卡片吗？",
+    "polished": "确定要删除此钩子卡片吗？",
+    "category": "terminology"
+  },
+  "6478960223754344806": {
+    "en": "Workspace + Worktree",
+    "official": "工作区 + 工作树",
+    "polished": "工作区 + Worktree",
+    "category": "terminology"
+  },
+  "6519541812308147565": {
+    "en": "Banked resets vault",
+    "official": "储备重置保险柜",
+    "polished": "储备重置额度库",
+    "category": "machine-translation"
+  },
+  "6530636006958482700": {
+    "en": "Seasonal touches",
+    "official": "季节性点缀",
+    "polished": "节日彩蛋",
+    "category": "machine-translation"
+  },
+  "6548876780018698193": {
+    "en": "This project is in Restricted Mode because it contains an untrusted folder. Customizations from this project (MCP servers, hooks, agents, plugins, environment variables) are blocked until all of its folders are trusted.",
+    "official": "由于此项目包含不受信任的文件夹，因此正处于受限模式。在信任其所有文件夹之前，系统会阻止此项目中的自定义项（MCP 服务器、Hook、智能体、插件、环境变量）。",
+    "polished": "由于此项目包含不受信任的文件夹，因此正处于受限模式。在信任其所有文件夹之前，系统会阻止此项目中的自定义项（MCP 服务器、钩子、智能体、插件、环境变量）。",
+    "category": "terminology"
+  },
+  "6601738729268336468": {
+    "en": "Skills & Rules",
+    "official": "Skill 与规则",
+    "polished": "技能与规则",
+    "category": "terminology"
+  },
+  "6636019535701457931": {
+    "en": "Continue your work from another device with Remote Control. Scan the QR code or open the link below.",
+    "official": "使用 Remote Control 从其他设备继续工作。扫描下方二维码或打开链接。",
+    "polished": "通过远程控制从其他设备继续工作。扫描下方二维码或打开链接即可连接。",
+    "category": "terminology"
+  },
+  "6697744620515455814": {
+    "en": "Use Browser Use for web pages",
+    "official": "使用“浏览器使用”处理网页",
+    "polished": "使用浏览器操控处理网页",
+    "category": "machine-translation"
+  },
+  "6753912572361085342": {
+    "en": "Browser Use unavailable",
+    "official": "浏览器使用不可用",
+    "polished": "浏览器操控不可用",
+    "category": "machine-translation"
+  },
+  "6759855200564974482": {
+    "en": "Ask a side question",
+    "official": "发起侧边提问",
+    "polished": "发起旁路提问",
+    "category": "terminology"
+  },
+  "6776978196060537897": {
+    "en": "Web browsers can't be controlled by Computer Use. Set up Browser Use in Browser Settings to handle web pages.",
+    "official": "计算机使用无法控制网页浏览器。请在“浏览器设置”中设置浏览器使用，以处理网页。",
+    "polished": "电脑操控无法控制网页浏览器。请在“浏览器设置”中配置浏览器操控以处理网页。",
+    "category": "machine-translation"
+  },
+  "6781990199511905787": {
+    "en": "Previous Worktrees",
+    "official": "以往工作树",
+    "polished": "历史 Worktree",
+    "category": "terminology"
+  },
+  "6824715723292124205": {
+    "en": "Forked from $TITLE$",
+    "official": "Fork 自“$TITLE$”",
+    "polished": "分叉自“$TITLE$”",
+    "category": "terminology"
+  },
+  "6854564026065417858": {
+    "en": "Failed to fork conversation",
+    "official": "未能 Fork 对话",
+    "polished": "分叉对话失败",
+    "category": "terminology"
+  },
+  "6886856478372580233": {
+    "en": "You can view or manage plugins, skills, and servers once this machine is connected and available.",
+    "official": "此机器连接并可用后，您即可查看或管理插件、Skill 和服务器。",
+    "polished": "此机器连接并可用后，您即可查看或管理插件、技能和服务器。",
+    "category": "terminology"
+  },
+  "6916559488132384008": {
+    "en": "Subagent",
+    "official": "子代理",
+    "polished": "子智能体",
+    "category": "terminology"
+  },
+  "6936713494427126913": {
+    "en": "Open Live transcript, $DETAILS$",
+    "official": "打开 Live 对话记录，$DETAILS$",
+    "polished": "打开实时通话记录，$DETAILS$",
+    "category": "terminology"
+  },
+  "6948147593450947006": {
+    "en": "Browser Use",
+    "official": "浏览器使用",
+    "polished": "浏览器操控",
+    "category": "machine-translation"
+  },
+  "6968007495268237623": {
+    "en": "Find plugins - bundles of skills, agents, MCP servers, UI extensions and more, and install them in one click.",
+    "official": "查找插件（包含 skill、智能体、MCP 服务器、UI 扩展程序等的组合包），并一键安装。",
+    "polished": "查找插件（包含技能、智能体、MCP 服务器、UI 扩展程序等的组合包），并一键安装。",
+    "category": "terminology"
+  },
+  "7004083050262287712": {
+    "en": "Code search is only available for local workspaces.",
+    "official": "Code search is only available for local workspaces.",
+    "polished": "代码搜索仅适用于本地工作区。",
+    "category": "untranslated"
+  },
+  "7072350813146782051": {
+    "en": "Your Gemini usage limits have been reset!",
+    "official": "Your Gemini usage limits have been reset!",
+    "polished": "您的 Gemini 用量配额已重置！",
+    "category": "untranslated"
+  },
+  "7125393030774105443": {
+    "en": "File changes before the fork point can't be reverted because they belong to the original conversation.",
+    "official": "无法还原 Fork 点之前的文件更改，因为它们属于原对话。",
+    "polished": "无法还原分叉点之前的文件更改，因为它们属于原对话。",
+    "category": "terminology"
+  },
+  "7141185145128963636": {
+    "en": "Side question message",
+    "official": "侧边提问消息",
+    "polished": "旁路提问消息",
+    "category": "terminology"
+  },
+  "7242822861320402123": {
+    "en": "Fork",
+    "official": "Fork",
+    "polished": "分叉",
+    "category": "untranslated"
+  },
+  "7251999678205283559": {
+    "en": "Automatically create a new $VCS_TYPE$ workspace when the conversation starts, Worktree from $GIT_RESOURCES$, and reuse $REUSED_RESOURCES$",
+    "official": "在对话开始时自动创建新的 $VCS_TYPE$ 工作区，基于 $GIT_RESOURCES$ 创建工作树，并复用 $REUSED_RESOURCES$",
+    "polished": "在对话开始时自动创建新的 $VCS_TYPE$ 工作区，基于 $GIT_RESOURCES$ 创建 Worktree，并复用 $REUSED_RESOURCES$",
+    "category": "terminology"
+  },
+  "7310995916902171093": {
+    "en": "Small holiday details through Jan 1",
+    "official": "截至 1 月 1 日的节日小细节",
+    "polished": "截至 1 月 1 日的节日小彩蛋",
+    "category": "machine-translation"
+  },
+  "7317099512374688016": {
+    "en": "Side Question: $QUESTION$",
+    "official": "侧边提问：$QUESTION$",
+    "polished": "旁路提问：$QUESTION$",
+    "category": "terminology"
+  },
+  "7324495144986698732": {
+    "en": "There are currently no Build with $PRODUCT_NAME$ plugins available.",
+    "official": "当前没有可用的 Build with $PRODUCT_NAME$ 插件。",
+    "polished": "当前暂无基于 $PRODUCT_NAME$ 构建的可用插件。",
+    "category": "terminology"
+  },
+  "7326363668670232490": {
+    "en": "Fork in Current Folder",
+    "official": "在当前文件夹中 Fork",
+    "polished": "在当前文件夹中分叉",
+    "category": "terminology"
+  },
+  "7373333854752020238": {
+    "en": "{COUNT, plural, =1 {{REASON} 1 skill was not uploaded.} other {{REASON} # skills were not uploaded.}}",
+    "official": "{COUNT, plural, =1 {{REASON} 有 1 个 skill 未能上传。} other {{REASON} 有 # 个 skill 未能上传。}}",
+    "polished": "{COUNT, plural, =1 {{REASON} 有 1 个技能未能上传。} other {{REASON} 有 # 个技能未能上传。}}",
+    "category": "terminology"
+  },
+  "7401406865404105600": {
+    "en": "Upload to Remote",
+    "official": "上传到 Remote",
+    "polished": "上传至远程",
+    "category": "terminology"
+  },
+  "7409548447931147171": {
+    "en": "This skill came from the marketplace, so you can add it again whenever you need it.",
+    "official": "此 skill 来自插件市场，因此您可以随时重新添加。",
+    "polished": "此技能来自插件市场，因此您可以随时重新添加。",
+    "category": "terminology"
+  },
+  "7431563069550221719": {
+    "en": "Creating the forked conversation...",
+    "official": "正在创建 Fork 对话…",
+    "polished": "正在创建分叉对话…",
+    "category": "terminology"
+  },
+  "7483090427479755605": {
+    "en": "Search past worktrees...",
+    "official": "搜索以往工作树…",
+    "polished": "搜索历史 Worktree…",
+    "category": "terminology"
+  },
+  "7502117493628671232": {
+    "en": "Subagent",
+    "official": "子代理",
+    "polished": "子智能体",
+    "category": "terminology"
+  },
+  "7511685143140905100": {
+    "en": "Comment on the plan before your agent starts, and get a walkthrough when it finishes.",
+    "official": "在智能体开始前对计划发表评论，并在完成后获取变更回顾。",
+    "polished": "在智能体开始前对实施方案发表批注，并在完成后获取执行总结。",
+    "category": "machine-translation"
+  },
+  "7537740531312986068": {
+    "en": "Close split view and go to forked conversation",
+    "official": "关闭分屏视图并转到 Fork 后的对话",
+    "polished": "关闭分屏视图并转到分叉后的对话",
+    "category": "terminology"
+  },
+  "7555445367631326939": {
+    "en": "See less in $SHELF_NAME$",
+    "official": "在“$SHELF_NAME$”中显示更少",
+    "polished": "收起“$SHELF_NAME$”",
+    "reason": "机翻润色：统一“收起”表述",
+    "category": "machine-translation"
+  },
+  "7606550675408758628": {
+    "en": "Worktrees are not available for this project",
+    "official": "工作树不适用于此项目",
+    "polished": "Worktree 不适用于此项目",
+    "category": "terminology"
+  },
+  "7607799360191680702": {
+    "en": "Forked conversation",
+    "official": "Fork 对话",
+    "polished": "分叉对话",
+    "category": "terminology"
+  },
+  "7674004799709080612": {
+    "en": "Provisioning",
+    "official": "正在预配",
+    "polished": "正在初始化环境",
+    "category": "machine-translation"
+  },
+  "7683621019888216814": {
+    "en": "Worktree branch",
+    "official": "工作树分支",
+    "polished": "Worktree 分支",
+    "category": "terminology"
+  },
+  "7693261277178736043": {
+    "en": "Hook will only trigger if the tool name starts with $PREFIX$.",
+    "official": "仅当工具名称以 $PREFIX$ 开头时才会触发 Hook。",
+    "polished": "仅当工具名称以 $PREFIX$ 开头时才会触发钩子。",
+    "category": "terminology"
+  },
+  "7704870435999343470": {
+    "en": "Live chat, $ELAPSED$",
+    "official": "Live 对话，$ELAPSED$",
+    "polished": "实时语音对话，$ELAPSED$",
+    "category": "terminology"
+  },
+  "7719546701001880881": {
+    "en": "Side Question: $TITLE$",
+    "official": "支线提问：$TITLE$",
+    "polished": "旁路提问：$TITLE$",
+    "category": "terminology"
+  },
+  "7748854282993261484": {
+    "en": "Creating git worktree for the forked conversation...",
+    "official": "正在为 Fork 的对话创建 Git 工作树…",
+    "polished": "正在为分叉对话创建 Git Worktree…",
+    "category": "terminology"
+  },
+  "7753414776473023701": {
+    "en": "Worktree from $GIT_RESOURCES$, and reuse $REUSED_RESOURCES$",
+    "official": "基于 $GIT_RESOURCES$ 创建工作树，并复用 $REUSED_RESOURCES$",
+    "polished": "基于 $GIT_RESOURCES$ 创建 Worktree，并复用 $REUSED_RESOURCES$",
+    "category": "terminology"
+  },
+  "778566994270570425": {
+    "en": "Give each Best of N fork its own clone of your Git repository instead of a copy-on-write overlay. Each fork is then a real repository, so commits it makes are kept when you choose it as the winner. Forks take longer to create, and the wait grows with the size of your repository.",
+    "official": "为每个 Best of N Fork 提供独立的 Git 代码库克隆，而不是写时复制叠加层。这样一来，每个 Fork 都是真正的代码库，因此当您将其选为胜出方案时，其中所做的提交都会保留下来。创建 Fork 耗时更长，且等待时间会随着代码库大小的增加而延长。",
+    "polished": "为每个 Best of N 分叉提供独立的 Git 仓库完整克隆（而非写时复制叠加层）。这样每个分叉都是完整的真实仓库，当您选定胜出方案时，其中的本地提交将被完整保留。创建完整克隆耗时更长，具体取决于仓库体积。",
+    "category": "machine-translation"
+  },
+  "7806148743975248401": {
+    "en": "Filter skills and rules: $FILTER_LABEL$",
+    "official": "筛选 skill 和规则：$FILTER_LABEL$",
+    "polished": "筛选技能和规则：$FILTER_LABEL$",
+    "category": "terminology"
+  },
+  "7863060121097005106": {
+    "en": "Hooks",
+    "official": "Hook",
+    "polished": "钩子",
+    "category": "terminology"
+  },
+  "7882798563269530297": {
+    "en": "Hooks",
+    "official": "Hook",
+    "polished": "钩子",
+    "category": "terminology"
+  },
+  "7895227168696125719": {
+    "en": "Got it",
+    "official": "Got it",
+    "polished": "知道了",
+    "category": "untranslated"
+  },
+  "7998070113558455367": {
+    "en": "Delete Skill",
+    "official": "删除 Skill",
+    "polished": "删除技能",
+    "category": "terminology"
+  },
+  "8033164137800122464": {
+    "en": "Ask a side question without interrupting the main conversation",
+    "official": "在不打断主对话的情况下发起支线提问",
+    "polished": "在不打断主对话的情况下发起旁路提问",
+    "category": "terminology"
+  },
+  "8071014442769145236": {
+    "en": "Hide holiday hat",
+    "official": "Hide holiday hat",
+    "polished": "隐藏节日帽",
+    "category": "untranslated"
+  },
+  "8101509026399466610": {
+    "en": "Fork in New Sandbox",
+    "official": "在新沙箱中 Fork",
+    "polished": "在新建沙箱中分叉",
+    "category": "terminology"
+  },
+  "8115180886332208306": {
+    "en": "The Orchestrator's own planner",
+    "official": "Orchestrator 自带规划器",
+    "polished": "编排器自带规划器",
+    "category": "terminology"
+  },
+  "8128660624024481874": {
+    "en": "Skills",
+    "official": "Skill",
+    "polished": "技能",
+    "category": "terminology"
+  },
+  "8163768902857375536": {
+    "en": "Skills",
+    "official": "Skill",
+    "polished": "技能",
+    "category": "terminology"
+  },
+  "819030491073711334": {
+    "en": "Failed to create worktree",
+    "official": "未能创建工作树",
+    "polished": "未能创建 Worktree",
+    "category": "terminology"
+  },
+  "8193414963201984450": {
+    "en": "Failed to download Firebase skill.",
+    "official": "未能下载 Firebase skill。",
+    "polished": "未能下载 Firebase 技能。",
+    "category": "terminology"
+  },
+  "8207598156401804427": {
+    "en": "new worktree",
+    "official": "新工作树",
+    "polished": "新 Worktree",
+    "category": "terminology"
+  },
+  "8256095243279214135": {
+    "en": "Available in Remote",
+    "official": "Remote 中可用",
+    "polished": "远程可用",
+    "category": "terminology"
+  },
+  "826623932151595193": {
+    "en": "Review hooks before installing",
+    "official": "安装前请检查 Hook",
+    "polished": "安装前请检查钩子",
+    "category": "terminology"
+  },
+  "8276059256557403845": {
+    "en": "Failed to create worktree: $DETAIL$",
+    "official": "未能创建工作树：$DETAIL$",
+    "polished": "未能创建 Worktree：$DETAIL$",
+    "category": "terminology"
+  },
+  "8303443320990845488": {
+    "en": "This skill's source is in $FOLDERS$, which can have looser review standards than standard Google code. Review its contents before installing.",
+    "official": "此 skill 的来源位于 $FOLDERS$，其审查标准可能不如标准 Google 代码严格。请在安装前检查其内容。",
+    "polished": "此技能的来源位于 $FOLDERS$，其审查标准可能不如标准 Google 代码严格。请在安装前检查其内容。",
+    "category": "terminology"
+  },
+  "8335691581852083212": {
+    "en": "Are you sure you want to delete the hook \"$HOOK_NAME$\"?",
+    "official": "确定要删除 Hook“$HOOK_NAME$”吗？",
+    "polished": "确定要删除钩子“$HOOK_NAME$”吗？",
+    "category": "terminology"
+  },
+  "8339392505642998091": {
+    "en": "Plugins are packaged collections of skills and MCPs to help the Agent in $PRODUCT_NAME$ work with Google developer products. You can always change your choices in Settings.",
+    "official": "插件是打包整合的 skill 和 MCP 集合，可帮助 $PRODUCT_NAME$ 中的智能体配合使用 Google 开发者产品。您随时可以在“设置”中更改选择。",
+    "polished": "插件是打包整合的技能和 MCP 集合，可帮助 $PRODUCT_NAME$ 中的智能体配合使用 Google 开发者产品。您随时可以在“设置”中更改选择。",
+    "category": "terminology"
+  },
+  "8344013529953504196": {
+    "en": "Loading hooks...",
+    "official": "正在加载 Hook…",
+    "polished": "正在加载钩子…",
+    "category": "terminology"
+  },
+  "8362751382853168803": {
+    "en": "+ Add Hook",
+    "official": "+ 添加 Hook",
+    "polished": "+ 添加钩子",
+    "category": "terminology"
+  },
+  "842349342792272956": {
+    "en": "Enter a side question after /btw",
+    "official": "请在 /btw 后输入附带问题",
+    "polished": "请在 /btw 后输入旁路提问内容",
+    "category": "terminology"
+  },
+  "8452120970658281787": {
+    "en": "$BROWSER_NAME$ can't be controlled by Computer Use. Browser Use isn't available to handle web pages right now.",
+    "official": "计算机使用无法控制 $BROWSER_NAME$。浏览器使用目前无法处理网页。",
+    "polished": "电脑操控无法控制 $BROWSER_NAME$。浏览器操控当前无法处理网页。",
+    "category": "machine-translation"
+  },
+  "8484258546193724663": {
+    "en": "Edit side question title: $TITLE$",
+    "official": "编辑支线提问标题：$TITLE$",
+    "polished": "编辑旁路提问标题：$TITLE$",
+    "category": "terminology"
+  },
+  "8491573621116213608": {
+    "en": "Cannot continue as a new conversation while side question is running",
+    "official": "支线提问正在运行时无法作为新对话继续",
+    "polished": "旁路提问正在运行时无法作为新对话继续",
+    "category": "terminology"
+  },
+  "8521056390403287815": {
+    "en": "Orchestrator Model",
+    "official": "Orchestrator 模型",
+    "polished": "编排器模型",
+    "category": "terminology"
+  },
+  "8570451225774793676": {
+    "en": "Browser Use",
+    "official": "浏览器使用",
+    "polished": "浏览器操控",
+    "category": "machine-translation"
+  },
+  "8600844026397039586": {
+    "en": "Side question failed: $ERROR$",
+    "official": "支线提问失败：$ERROR$",
+    "polished": "旁路提问失败：$ERROR$",
+    "category": "terminology"
+  },
+  "8620221732662649268": {
+    "en": "Allow/deny agent browser file downloads from specific sites.",
+    "official": "允许或拒绝代理从特定站点下载浏览器文件。",
+    "polished": "允许或拒绝智能体通过浏览器从特定站点下载文件。",
+    "category": "machine-translation"
+  },
+  "863577602356586053": {
+    "en": "Orchestrator Settings",
+    "official": "Orchestrator 设置",
+    "polished": "编排器设置",
+    "category": "terminology"
+  },
+  "8643172191612927475": {
+    "en": "A holiday reset, on us",
+    "official": "A holiday reset, on us",
+    "polished": "节日专属额度重置，由我们赠予",
+    "category": "untranslated"
+  },
+  "8686548868362347445": {
+    "en": "Delete side question",
+    "official": "删除支线提问",
+    "polished": "删除旁路提问",
+    "category": "terminology"
+  },
+  "8693354742950456635": {
+    "en": "Holiday reset gift",
+    "official": "Holiday reset gift",
+    "polished": "节日额度重置赠礼",
+    "category": "untranslated"
+  },
+  "8702117785629173918": {
+    "en": "Remote skill storage limit reached.",
+    "official": "已达到远程 skill 存储上限。",
+    "polished": "已达到远程技能存储上限。",
+    "category": "terminology"
+  },
+  "8704822807886076413": {
+    "en": "This removes it from your remote personal skills.",
+    "official": "此操作会将其从您的远程个人 skill 中移除。",
+    "polished": "此操作会将其从您的远程个人技能中移除。",
+    "category": "terminology"
+  },
+  "8708215763560476951": {
+    "en": "Side Question",
+    "official": "侧边提问",
+    "polished": "旁路提问",
+    "category": "terminology"
+  },
+  "8734561767833613398": {
+    "en": "Fork",
+    "official": "Fork",
+    "polished": "分叉",
+    "category": "untranslated"
+  },
+  "8742398027975726728": {
+    "en": "Stop Side Question",
+    "official": "停止支线提问",
+    "polished": "停止旁路提问",
+    "category": "terminology"
+  },
+  "875974359043127606": {
+    "en": "Include default plugins, such as default skills.",
+    "official": "Include default plugins, such as default skills.",
+    "polished": "包含默认插件（如默认技能）。",
+    "category": "untranslated"
+  },
+  "8793759489137289980": {
+    "en": "Side Question:",
+    "official": "侧边提问：",
+    "polished": "旁路提问：",
+    "category": "terminology"
+  },
+  "8818691766061819273": {
+    "en": "No skills or rules yet.",
+    "official": "暂无 skill 或规则。",
+    "polished": "暂无技能或规则。",
+    "category": "terminology"
+  },
+  "8830827184143105282": {
+    "en": "Worktree",
+    "official": "工作树",
+    "polished": "Worktree",
+    "category": "terminology"
+  },
+  "8859358987772986665": {
+    "en": "Install this plugin to see the commands it adds, along with its skills, agents and MCP servers.",
+    "official": "安装此插件即可查看其添加的命令，以及其中的 skill、智能体和 MCP 服务器。",
+    "polished": "安装此插件即可查看其添加的命令，以及其中的技能、智能体和 MCP 服务器。",
+    "category": "terminology"
+  },
+  "8878384016595655476": {
+    "en": "Resize side question panel",
+    "official": "调整侧边提问面板大小",
+    "polished": "调整旁路提问面板大小",
+    "category": "terminology"
+  },
+  "8884201724659976467": {
+    "en": "Work in a New Worktree",
+    "official": "在新工作树中工作",
+    "polished": "在新 Worktree 中工作",
+    "category": "terminology"
+  },
+  "8901306458786392964": {
+    "en": "$START_LABEL$Forked from$END_LABEL$$PARENT_CONVERSATION$",
+    "official": "$START_LABEL$Fork 自$END_LABEL$$PARENT_CONVERSATION$",
+    "polished": "$START_LABEL$分叉自$END_LABEL$$PARENT_CONVERSATION$",
+    "category": "terminology"
+  },
+  "8943846446386030435": {
+    "en": "Open skill page",
+    "official": "打开 skill 页面",
+    "polished": "打开技能页面",
+    "category": "terminology"
+  },
+  "8985161678870996290": {
+    "en": "Skill installed: $SKILL_NAME$",
+    "official": "已安装 skill：$SKILL_NAME$",
+    "polished": "已安装技能：$SKILL_NAME$",
+    "category": "terminology"
+  },
+  "899320770005273980": {
+    "en": "Find skills, agents, and more in the Marketplace.",
+    "official": "在插件市场中查找 skill、智能体等更多内容。",
+    "polished": "在插件市场中查找技能、智能体等更多内容。",
+    "category": "terminology"
+  },
+  "901034489581499757": {
+    "en": "Configure hooks that run on agent lifecycle events.",
+    "official": "配置在智能体生命周期事件发生时运行的 Hook。",
+    "polished": "配置在智能体生命周期事件发生时运行的钩子。",
+    "category": "terminology"
+  },
+  "9057854553964818655": {
+    "en": "Configure hooks that run on agent lifecycle events.",
+    "official": "配置在智能体生命周期事件发生时运行的 Hook。",
+    "polished": "配置在智能体生命周期事件发生时运行的钩子。",
+    "category": "terminology"
+  },
+  "9079782240930179949": {
+    "en": "Open Subagent: $TITLE$",
+    "official": "打开子代理：$TITLE$",
+    "polished": "打开子智能体：$TITLE$",
+    "category": "terminology"
+  },
+  "9113763505019302783": {
+    "en": "Previous Worktrees",
+    "official": "以往工作树",
+    "polished": "历史 Worktree",
+    "category": "terminology"
+  },
+  "9131241452910457377": {
+    "en": "Give each Best of N fork its own clone of your Git repository instead of a copy-on-write overlay. Each fork is then a real repository, so commits it makes are kept when you choose it as the winner. Forks take longer to create, and the wait grows with the size of your repository. See $DOCS_SHORTLINK$.",
+    "official": "为每个 Best of N Fork 提供独立的 Git 代码库克隆，而不是写时复制叠加层。这样一来，每个 Fork 都是真正的代码库，因此当您将其选为胜出方案时，其中所做的提交都会保留下来。创建 Fork 耗时更长，且等待时间会随着代码库大小的增加而延长。请参阅 $DOCS_SHORTLINK$。",
+    "polished": "为每个 Best of N 分叉提供独立的 Git 仓库完整克隆（而非写时复制叠加层）。这样每个分叉都是完整的真实仓库，当您选定胜出方案时，其中的本地提交将被完整保留。创建完整克隆耗时更长，具体取决于仓库体积。详见 $DOCS_SHORTLINK$。",
+    "category": "machine-translation"
+  },
+  "937788981511788": {
+    "en": "New Worktree",
+    "official": "新建工作树",
+    "polished": "新建 Worktree",
+    "category": "terminology"
+  }
+}

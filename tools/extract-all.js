@@ -13,14 +13,17 @@
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const http = require('http');
 const https = require('https');
-const { createNodeTranslator, compileMainProcessAssets } = require('../src/compiler.js');
+const { execSync } = require('child_process');
+const { createNodeTranslator, compileMainProcessAssets, loadLocaleData } = require('../src/compiler.js');
 const { resolveAntigravityDir } = require('../src/core/detector.js');
 const { getClientPaths } = require('../src/core/config.js');
 const { parseAsarBuffer } = require('../src/core/asar.js');
 
 const i18n = createNodeTranslator();
 const mainAssets = compileMainProcessAssets();
+const localeData = loadLocaleData();
 
 const UI_PROP_RE =
   /(?:label|title|placeholder|description|shortDescription|longDescription|tooltip|content|header|subtitle|emptyText|confirmText|cancelText|message|heading|subtext|caption|warning|cta|buttonText|"aria-label"|"aria-description"|"data-tooltip"|"data-title")\s*:\s*$/;
@@ -266,7 +269,17 @@ const BRAND_PROPER_NOUNS = new Set([
   'Harvey', 'Any.do', 'CourtListener', 'Courtroom5', 'CoreWeave Forge Agent Lens', 'Lawve',
   'Legal Data Hunter', 'LegalQuants', 'Meshy', 'PolicyMate', 'Trellis Law', 'Gemini DemoLab',
   'Google Chat', 'Google Chrome', 'Google3', 'Antigravity', 'Jetski', 'Flash', 'Flash Lite', 'Pro',
-  'MacOS', 'Windows', 'Linux', 'Gemini Flash Next',
+  'MacOS', 'Windows', 'Linux', 'Gemini Flash Next', 'Google Docs', 'Google Sheets', 'Google Drive',
+  'Google Cloud', 'Google Health', 'Blender', 'Aiven', 'Algolia DocSearch', 'Alizé', 'Bird',
+  'Braintrust', 'comethru', 'Cortex AppSec', 'Designkit', 'DirectCase Legal Search', 'Expo',
+  'Firecrawl', 'Framer', 'GC AI', 'Graphify', 'Ideals', 'Lawstronaut Legal Research',
+  'Learnosity Build Aide', 'Matrixify', 'Mint', 'Mozark', 'Obsidian', 'Remote Desktop Commander',
+  'Res Ipsa', 'Sinch', 'Smarter Drafter', 'Solve Intelligence (EU)', 'Solve Intelligence (US)',
+  'Subframe', 'Syntheia', 'Tiiny Host', 'Tolstoy', 'Tripo 3D', 'Whenever', 'Wixel', 'AI Puffer',
+  'Buganizer', 'Gerrit', 'Critique', 'Neon Banana', 'Nano Banana', 'X-Frame-Options',
+  'Project 4K', 'Board', 'Swarm', 'Google Slides', 'Google Workspace', 'BoardWise', 'Vasara',
+  'Bigdata.com', 'Bright Data', 'Datasite', 'DeepJudge', 'Clarivate IPOne', 'Laurel', 'LegalZoom',
+  'Perplexity API', 'Boost', 'GitHub', 'n8n', 'cobrief', 'Lloyd by The L Suite',
 ]);
 
 function scanLocalSkillsAndPlugins() {
@@ -275,6 +288,7 @@ function scanLocalSkillsAndPlugins() {
     path.join(home, '.gemini', 'antigravity', 'builtin'),
     path.join(home, '.gemini', 'antigravity', 'cache', 'marketplaces'),
     path.join(home, '.gemini', 'config', 'plugins'),
+    path.join(home, '.agents', 'skills'),
   ];
   let total = 0;
   const uncovered = [];
@@ -580,21 +594,11 @@ function scanMainProcessAsar(asarPath) {
   return { moduleCount: files.size, appliedTotal, brokenRequired };
 }
 
-async function fetchActiveMainJs() {
-  const logsDir = path.join(process.env.APPDATA || '', 'Antigravity', 'logs');
-  const ports = [];
-  for (const lf of ['language_server.log', 'main.log']) {
-    const p = path.join(logsDir, lf);
-    if (!fs.existsSync(p)) continue;
-    const txt = fs.readFileSync(p, 'utf8');
-    const ms = [...txt.matchAll(/(?:listening on random port at |https:\/\/127\.0\.0\.1:)(\d+)/gi)];
-    for (let i = ms.length - 1; i >= 0; i--) {
-      if (!ports.includes(ms[i][1])) ports.push(ms[i][1]);
-    }
-  }
-  for (const port of ports.slice(0, 6)) {
-    const content = await new Promise((resolve) => {
-      const req = https.get(`https://127.0.0.1:${port}/main.js`, { rejectUnauthorized: false, timeout: 1500 }, (res) => {
+function fetchLocalEndpoint(port, urlPath) {
+  const tryProto = (proto) =>
+    new Promise((resolve) => {
+      const mod = proto === 'https' ? https : http;
+      const req = mod.get(`${proto}://127.0.0.1:${port}${urlPath}`, { rejectUnauthorized: false, timeout: 2000 }, (res) => {
         if (res.statusCode !== 200) return resolve(null);
         const chunks = [];
         res.on('data', (c) => chunks.push(c));
@@ -603,68 +607,202 @@ async function fetchActiveMainJs() {
       req.on('error', () => resolve(null));
       req.on('timeout', () => { req.destroy(); resolve(null); });
     });
-    if (content) return content;
+  return tryProto('http').then((r) => r || tryProto('https'));
+}
+
+function discoverLiveLsPorts() {
+  const ports = [];
+  const pushPort = (p) => { if (p && !ports.includes(String(p))) ports.push(String(p)); };
+  if (process.platform === 'win32') {
+    try {
+      const out = execSync(
+        'powershell.exe -NoProfile -NonInteractive -Command "$pids=(Get-Process -Name language_server -ErrorAction SilentlyContinue).Id; if($pids){Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { $pids -contains $_.OwningProcess } | Select-Object -ExpandProperty LocalPort}"',
+        { encoding: 'utf8', windowsHide: true, timeout: 4000 }
+      );
+      for (const line of out.split(/\r?\n/)) {
+        const m = line.trim().match(/^\d+$/);
+        if (m) pushPort(m[0]);
+      }
+    } catch {}
+  }
+  const logsDir = path.join(process.env.APPDATA || '', 'Antigravity', 'logs');
+  for (const lf of ['language_server.log', 'main.log']) {
+    const p = path.join(logsDir, lf);
+    if (!fs.existsSync(p)) continue;
+    const txt = fs.readFileSync(p, 'utf8');
+    const ms = [...txt.matchAll(/(?:listening on random port at |https?:\/\/127\.0\.0\.1:)(\d+)/gi)];
+    for (let i = ms.length - 1; i >= 0; i--) pushPort(ms[i][1]);
+  }
+  return ports;
+}
+
+async function fetchActiveFrontendAssets() {
+  const ports = discoverLiveLsPorts();
+  for (const port of ports.slice(0, 8)) {
+    const mainJs = await fetchLocalEndpoint(port, '/main.js');
+    if (mainJs && mainJs.length > 100000) {
+      const enRaw = await fetchLocalEndpoint(port, '/i18n/en.json');
+      const zhRaw = await fetchLocalEndpoint(port, '/i18n/zh-CN.json');
+      return {
+        port,
+        mainJs,
+        officialEn: enRaw ? JSON.parse(enRaw) : null,
+        officialZh: zhRaw ? JSON.parse(zhRaw) : null,
+      };
+    }
   }
   return null;
 }
 
+function fetchHttpsJson(url) {
+  return new Promise((resolve) => {
+    const req = https.get(url, { timeout: 10000 }, (res) => {
+      if (res.statusCode !== 200) return resolve(null);
+      const chunks = [];
+      res.on('data', (c) => chunks.push(c));
+      res.on('end', () => {
+        try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8'))); } catch { resolve(null); }
+      });
+    });
+    req.on('error', () => resolve(null));
+    req.on('timeout', () => { req.destroy(); resolve(null); });
+  });
+}
+
+async function scanLiveMarketplaceCatalogs() {
+  const urls = [
+    'https://www.gstatic.com/antigravity/plugins/marketplace.json',
+    'https://www.gstatic.com/antigravity/plugins-partners/marketplace.json',
+  ];
+  let pluginCount = 0;
+  let total = 0;
+  const uncovered = [];
+  const seen = new Set();
+
+  function checkField(raw) {
+    if (!raw || typeof raw !== 'string') return;
+    const norm = raw.replace(/\s+/g, ' ').trim();
+    if (!norm || norm.length < 2 || !/[A-Za-z]{2,}/.test(norm) || seen.has(norm)) return;
+    if (/^[a-z0-9_-]+$/.test(norm) || BRAND_PROPER_NOUNS.has(norm)) return;
+    seen.add(norm);
+    total++;
+    if (!isTranslated(norm)) uncovered.push(norm);
+  }
+
+  for (const url of urls) {
+    const cat = await fetchHttpsJson(url);
+    if (!cat || !Array.isArray(cat.plugins)) continue;
+    pluginCount += cat.plugins.length;
+    if (cat.description) checkField(cat.description);
+    for (const p of cat.plugins) {
+      if (p.displayName) checkField(p.displayName);
+      if (p.description) checkField(p.description);
+      if (Array.isArray(p.category)) p.category.forEach(checkField);
+      else if (p.category) checkField(p.category);
+      if (Array.isArray(p.suggestedPrompts)) p.suggestedPrompts.forEach(checkField);
+    }
+  }
+  return { pluginCount, total, uncovered };
+}
+
 async function main() {
   const verbose = process.argv.includes('--verbose');
+  const checkLiveMkt = process.argv.includes('--live');
   const agDir = resolveAntigravityDir({ allowInteractivePrompt: false, persist: false });
   const paths = getClientPaths(agDir);
 
-  console.log('='.repeat(72));
-  console.log('  Antigravity v4.2 四源合一英文词条覆盖率审计报告');
-  console.log('='.repeat(72));
+  console.log('='.repeat(74));
+  console.log('  Antigravity v5.0 官方中文伴生差异与五源合一全量覆盖率审计报告');
+  console.log('='.repeat(74));
+
+  const live = await fetchActiveFrontendAssets();
+  const officialCoveredEn = new Set();
+  if (live && live.officialEn && live.officialZh) {
+    const enKeys = Object.keys(live.officialEn);
+    let officialTranslated = 0;
+    let officialUntranslated = 0;
+    for (const id of enKeys) {
+      const enMsg = (live.officialEn[id]?.message || '').replace(/\s+/g, ' ').trim();
+      const zhMsg = (live.officialZh[id]?.message || '').replace(/\s+/g, ' ').trim();
+      if (/[\u4e00-\u9fa5]/.test(zhMsg)) {
+        officialTranslated++;
+        officialCoveredEn.add(enMsg.toLowerCase());
+      } else if (zhMsg === enMsg && /[A-Za-z]{2,}/.test(enMsg)) {
+        officialUntranslated++;
+      }
+    }
+    const overrideCount = Object.keys(localeData.officialOverrides || {}).length;
+    console.log(
+      `[1/5 官方 /i18n/zh-CN.json] 端口 ${live.port}：共 ${enKeys.length} 条（官方含中文 ${officialTranslated}，英文漏翻 ${officialUntranslated}，本项目源头精校覆盖 ${overrideCount} 条）`
+    );
+  } else {
+    console.log('[1/5 官方 /i18n/zh-CN.json] 客户端未运行，跳过实时语言包拉取');
+  }
 
   const skillStats = scanLocalSkillsAndPlugins();
   console.log(
-    `[1/4 插件市场 & 技能元数据] 扫描 ${skillStats.total} 项，已覆盖 ${skillStats.total - skillStats.uncovered.length} 项 (未覆盖: ${skillStats.uncovered.length})`
+    `[2/5 插件市场 & 技能元数据] 扫描 ${skillStats.total} 项，已覆盖 ${skillStats.total - skillStats.uncovered.length} 项 (未覆盖: ${skillStats.uncovered.length})`
   );
   if (verbose && skillStats.uncovered.length) {
-    console.log('     未覆盖样本:', skillStats.uncovered.slice(0, 10));
+    console.log('     未覆盖样本:', skillStats.uncovered.slice(0, 15));
+  }
+  if (checkLiveMkt) {
+    const liveMkt = await scanLiveMarketplaceCatalogs();
+    console.log(
+      `     线上 gstatic 目录 (${liveMkt.pluginCount} 款插件): 扫描 ${liveMkt.total} 项，已覆盖 ${liveMkt.total - liveMkt.uncovered.length} 项 (未覆盖: ${liveMkt.uncovered.length})`
+    );
+    if (verbose && liveMkt.uncovered.length) {
+      console.log('     线上未覆盖样本:', liveMkt.uncovered.slice(0, 15));
+    }
   }
 
   const mendelStats = scanLanguageServerMendel(paths.lsExeV2);
   if (mendelStats) {
+    const mendelRealUncovered = mendelStats.uncovered.filter((s) => !officialCoveredEn.has(s.toLowerCase()));
     console.log(
-      `[2/4 后端 Mendel 动态配置]  扫描 ${mendelStats.total} 项，已覆盖 ${mendelStats.total - mendelStats.uncovered.length} 项 (未覆盖: ${mendelStats.uncovered.length})`
+      `[3/5 后端 Mendel 动态配置]  扫描 ${mendelStats.total} 项，官方+补丁联合覆盖 ${mendelStats.total - mendelRealUncovered.length} 项 (未覆盖: ${mendelRealUncovered.length})`
     );
+    if (verbose && mendelRealUncovered.length) {
+      console.log('     Mendel 未覆盖样本:', mendelRealUncovered.slice(0, 10));
+    }
   }
 
-  const jsContent = await fetchActiveMainJs();
-  if (jsContent) {
-    const feStats = scanFrontendStrongUi(jsContent);
-    const pct = feStats.total ? ((feStats.covered / feStats.total) * 100).toFixed(1) : '100.0';
+  if (live && live.mainJs) {
+    const feStats = scanFrontendStrongUi(live.mainJs);
+    const feUncovered = feStats.uncovered.filter((s) => !officialCoveredEn.has(s.replace(/^\[TPL\] /, '').toLowerCase()));
+    const feCov = feStats.total - feUncovered.length;
+    const pct = feStats.total ? ((feCov / feStats.total) * 100).toFixed(1) : '100.0';
     console.log(
-      `[3/4 实时前端强 UI 属性]    扫描 ${feStats.total} 项，已覆盖 ${feStats.covered} 项 (${pct}%)`
+      `[4/5 前端未国际化硬编码 UI] 强 UI 属性 ${feStats.total} 项，联合覆盖 ${feCov} 项 (${pct}%)`
     );
-    const ceStats = scanFrontendReactElements(jsContent);
-    const cePct = ceStats.total ? ((ceStats.covered / ceStats.total) * 100).toFixed(1) : '100.0';
+    const ceStats = scanFrontendReactElements(live.mainJs);
+    const ceUncovered = ceStats.uncovered.filter((s) => !officialCoveredEn.has(s.replace(/^\[TPL\] /, '').toLowerCase()));
+    const ceCov = ceStats.total - ceUncovered.length;
+    const cePct = ceStats.total ? ((ceCov / ceStats.total) * 100).toFixed(1) : '100.0';
     console.log(
-      `     React createElement节点 扫描 ${ceStats.total} 项，已覆盖 ${ceStats.covered} 项 (${cePct}%)`
+      `     React createElement节点 扫描 ${ceStats.total} 项，联合覆盖 ${ceCov} 项 (${cePct}%)`
     );
-    console.log(
-      `     Provider 设置项完整性  扫描 ${ceStats.settingsTotal} 项，已覆盖 ${ceStats.settingsTotal - ceStats.settingsUncovered.length} 项 (未覆盖: ${ceStats.settingsUncovered.length})`
-    );
-    if (verbose && ceStats.uncovered.length) {
-      console.log('     React 未覆盖样本:', ceStats.uncovered.slice(0, 15));
+    if (verbose && feUncovered.length) {
+      console.log('     强 UI 未覆盖样本:', feUncovered.slice(0, 15));
+    }
+    if (verbose && ceUncovered.length) {
+      console.log('     React 未覆盖样本:', ceUncovered.slice(0, 15));
     }
   } else {
-    console.log('[3/4 实时前端强 UI 属性]    客户端未运行，跳过实时 HTTPS 拉取');
+    console.log('[4/5 前端未国际化硬编码 UI] 客户端未运行，跳过实时 main.js 拉取');
   }
 
   const asarTarget = fs.existsSync(paths.asarBackupPath) ? paths.asarBackupPath : paths.asarPath;
   const asarStats = scanMainProcessAsar(asarTarget);
   if (asarStats) {
     console.log(
-      `[4/4 Electron 主进程 ASAR]  扫描 ${asarStats.moduleCount} 个 dist/*.js 模块，命中 ${asarStats.appliedTotal} 条静态翻译 (失配必需规则: ${asarStats.brokenRequired.length})`
+      `[5/5 Electron 主进程 ASAR]  扫描 ${asarStats.moduleCount} 个 dist/*.js 模块，命中 ${asarStats.appliedTotal} 条静态翻译 (失配必需规则: ${asarStats.brokenRequired.length})`
     );
     if (asarStats.brokenRequired.length) {
       console.log('     ⚠ 失配必需规则:', asarStats.brokenRequired);
     }
   }
-  console.log('='.repeat(72));
+  console.log('='.repeat(74));
 }
 
 if (require.main === module) {

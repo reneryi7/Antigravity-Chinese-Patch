@@ -31,6 +31,7 @@ function buildMainProcessHookCode({ mainDynamicExact, roleLabels }) {
       [/^Sign in to (.+)$/, '登录到 $1'],
       [/^Account (\\d+)$/, '账户 $1'],
       [/^(.+) wants to connect to a (HID device|USB device|serial port|HID 设备|USB 设备|串口)$/, '$1 想要连接到$2'],
+      [/^(.+) wants to read your clipboard\.$/, '$1 请求读取您的剪贴板。'],
       [/^Unknown device \\((.+)\\)$/, '未知设备 ($1)'],
       [/^Error: (.+)$/, '错误：$1'],
       [/^Issued to: (.+)$/, '颁发给：$1'],

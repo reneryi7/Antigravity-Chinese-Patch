@@ -1,114 +1,102 @@
-# Antigravity 中文汉化补丁 (v4.2.0)
+# Antigravity 中文汉化补丁 (v5.0.1)
 
-![Version](https://img.shields.io/badge/版本-v4.2.0-blue)
-![Antigravity](https://img.shields.io/badge/适配版本-Antigravity%202.12.x%20~%202.38.0%2B-brightgreen)
+![Version](https://img.shields.io/badge/版本-v5.0.1-blue)
+![Antigravity](https://img.shields.io/badge/适配版本-Antigravity%202.43.1%2B-brightgreen)
 ![Platform](https://img.shields.io/badge/平台-Windows%2010%2F11-0078D6)
 ![Dependencies](https://img.shields.io/badge/外部依赖-0%20Dependencies-success)
-![Dictionary](https://img.shields.io/badge/词条规模-8890%2B%20精确%20%7C%20945%2B%20动态正则-orange)
+![Architecture](https://img.shields.io/badge/架构-官方中文伴生补全%20%2B%20304%20条源头精校-orange)
 
-面向 [Google Antigravity](https://antigravity.google/) 桌面客户端打造的**模块化、零外部依赖、全自动路径探测、支持零重启实时热汉化与更新自愈**的开源中文汉化补丁。
+面向 [Google Antigravity](https://antigravity.google/) 桌面客户端打造的**官方中文伴生补全与精校补丁**（模块化、零外部依赖、全自动路径探测、支持零重启热生效与更新自愈）。
 
-电脑上**无需安装 Node.js**，下载解压后双击 `install.bat` 即可在 **100 毫秒**内完成内存级极速汉化；无论客户端安装在默认路径、`Program Files` 还是任意自定义盘符（D/E/F 盘），也无论通过何种方式启动或升级客户端，均可开箱即用、稳定生效。
+自 **Antigravity v2.43.x** 起，官方已为 Web 前端核心界面引入原生多语言（`/i18n/zh-CN.json`，共 7,577 条）。然而经过全软件 5 大文本源及线上全部 176 款插件压缩包深度排查，官方中文在 **Electron 原生主进程（0% 覆盖）、176 款线上插件市场与 1,277 条子技能（<1% 覆盖）、后端 Mendel 货架与引导卡片（8% 覆盖）、前端未国际化硬编码 UI 与 Swarm 蜂群面板** 中仍存在大面积英文盲区，同时官方中文包内存在 **304 条明显漏翻与机翻/术语分裂条目**。
 
----
-
-## ✨ v4.2 核心亮点
-
-1. **全面适配 Antigravity 2.38.0+ 全量新界面、主进程模块与 118 款市场扩展**
-   - **2.38.0 核心新功能全量覆盖**：完整汉化 **账号隐私开关**（`隐藏姓名和邮箱`）、**输入框上下文窗口与配额指示器**（实时 `%` 占用与压缩明细）、**节日彩蛋开关**（`节日彩蛋` / `隐藏雪花`）、**Chrome Cookie 一键导入**与 **已批准站点共享列表**、**网络密钥与环境变量**凭据管理、**BYOK Gemini API 密钥**与 **储备重置额度 (`Banked Resets`)**、**工作区信任与受限模式 (`Restricted Mode`)**、**电脑操控应用权限与敏感操作确认**、**动态流 (`Feeds`)**、**自动化同对话续跑**、**实时浏览器接管面板 (`Live browser`)**、**Git Worktree 分叉**、**语音通话反馈标签**以及 **个人/团队智能体侧边栏管理**；
-   - **118 款远程市场扩展详情页 100% 全覆盖**：同步收录官方与合作伙伴市场最新扩充至 **118 款**扩展的简介、推荐提示词及 **909+ 条**内部子技能 (`Skills`)、子智能体 (`Agents`)、护栏规则 (`Rules`) 与伴生面板说明（涵盖新增的 `Mass Spectrometry`、`Harvey`、`CourtListener`、`Courtroom5`、`Meshy`、`Kling AI 4.0`、`CoreWeave Forge Agent Lens`、`Legal Data Hunter`、`PolicyMate`、`Trellis Law` 及既有扩展静默更新的内部子技能）；
-   - **Electron 主进程 2.38.0 深度对齐**：修复 SSH 远程连接、登录回调、共享主目录接管与覆盖层等因 2.38 代码重构导致的旧规则失配，并新增覆盖 `computer/computerTray.js` 与 `computer/desktopTrayController.js` 系统托盘控制菜单与通知（静态命中提升至 **215 条**，必需规则 0 失配）。
-2. **AI 智能体原生术语精校 + 斜杠命令与代码区零误伤**
-   - **地道 Agent 工程化表达**：深度排查并修正生硬机翻与商业错译（智能体上下文 `Plan → 计划`、设置页配额上下文精准区分 `订阅方案`；`Implementation Plan → 实施方案`、`Walkthrough → 执行总结`、`Proceed → 继续执行`、大模型 `Token` 与身份认证 `令牌` 严格区分）；
-   - **斜杠命令与 `@` 提及芯片零误伤保护**：精准保护对话输入框中的 `/plan`、`/feedback`、`/boost`、`/goal`、`/swarm`、`@research` 等交互芯片与命令标识符，彻底杜绝将斜杠命令误翻为中文；
-   - **防版本退化翻译引擎**：内置安全多词大小写不敏感回退索引、长描述省略号截断自适应、以及 O(1) 触发保护的混合内联句式上下文翻译，同时严格跳过 Monaco 代码编辑器、Xterm 终端、`<code>`/`<pre>` 代码块与模型选择器。
-3. **跨环境零配置一键安装 + 四通道零重启热汉化与手动更新无感自愈**
-   - **五级智能安装路径探测**：自动通过 `Windows 注册表 Uninstall 项 -> 运行中进程 -> PATH CLI -> 标准安装目录 -> 图形化文件夹选择框兜底` 精准定位客户端，无论装在哪个盘都能一键识别；
-   - **系统目录自动提权 & 纯内存极速 ASAR 引擎**：支持 `Program Files` 自动 UAC 提权，直接在内存中重组二进制流并重算 4MB 分块 SHA256 Integrity；
-   - **即装即显 & 更新不失效**：采用 **Patch-First 极速优先重汉化**、唯一后缀原子 ASAR 写盘、主进程运行态信标 (`live_main_hook.json`) 与 2.5s/350ms 高敏自愈守护；即使手动下载新版官方安装包覆盖更新并抢先拉起原版窗口，也能自动补全汉化与伴生扩展并平滑重载生效（长期运行实例仅弹 Windows Toast 通知不打断工作流；亦支持 `--no-daemon` 纯静态模式）。
+因此，**v5.0.x 彻底完成战略减负与架构转型**：不再背负全量英文词库（核心精确词条减负 **62%**，动态正则瘦身 **90%+**），专注做好两件事——**填补官方未覆盖的 4 大盲区（含全量 176 款线上插件与内部子技能）** + **在源头零闪烁精校官方中文的漏翻与机翻重灾区**！
 
 ---
 
-## 🚀 快速开始（普通用户只需 2 步）
+## ✨ v5.0.1 核心升级亮点
 
-1. **下载并解压**
-   - 前往本仓库 **[Releases 页面](../../releases/latest)** 下载最新 `Antigravity-Chinese-Patch-v4.2.0.zip`（或点击右上角绿色的 `<> Code` → `Download ZIP`），将其**完整解压**到任意文件夹。
-   - ⚠️ *注意：请勿直接在压缩包预览窗口内双击运行脚本，必须先解压！*
-2. **双击运行 `install.bat`**
-   - 看到 **`✓ Antigravity 中文汉化补丁 v4.2.0 安装成功！`** 提示即告完成。
-   - 当前已打开的窗口会实时变为中文；在方便时重启一次客户端，顶部系统原生菜单与托盘菜单也会全部变为中文。
-
-### 🧹 如何卸载（恢复官方英文原版）
-双击运行文件夹中的 **`uninstall.bat`**，脚本会自动移除更新守护服务并将客户端无损恢复为官方英文原包，重启客户端即可生效。
+1. **双层源头拦截：零闪烁精校官方中文 304 条漏翻与机翻重灾区**
+   - **主世界 `fetch('/i18n/zh-CN.json')` 0ms 源头覆盖**：在页面加载前于主世界拦截官方中文语言包并按消息 ID 精准覆写（附带防 ID 漂移兜底），零闪烁、零 DOM 遍历开销，**100% 兼容带 `$PLACEHOLDER$` 与 ICU `{COUNT, plural, ...}` 复数语法的动态模板**；
+   - **CDP 不重启热替换与安全边界防护**：官方机翻动态正则严格限定仅作用于已含中文的文本（彻底杜绝误伤纯英文句），并补齐官方中文框架内嵌英文货架名（如 `在“Developer Tools”中查看更多` → `在“开发者工具”中查看更多`）；
+   - **典型官方漏翻与机翻治理清单**：
+     - **37 条官方纯英文漏翻补全**：`Skill` / `Hook` / `Fork` / `Default Plugins` / `Verification required` / `Loading PDF viewer` / `Unable to load PDF viewer.` / `Code search is only available for local workspaces.` / `{COUNT, plural, =1 {1 result} other {# results}}` / 节日重置赠礼等；
+     - **电脑/浏览器操控机翻重写**：修正“计算机使用无法控制网页浏览器，请设置浏览器使用”→ **“电脑操控” / “浏览器操控”**；
+     - **术语分裂全面统一**：修正 `Side Question` 分裂成“支线提问 / 侧边提问 / 分支问题 / 附带问题 / 侧边问题” 5 种译名 → 统一为 **`旁路提问`**；修正 9 处漏网 `子代理/代理` → **`子智能体 / 智能体`**；修正 44 处生硬 `工作树` → **`Worktree`**；修正残留 `Skill` / `Hook` / `Fork` / `Orchestrator` / `Remote` / `Live 对话` / `Build With Google` / `Enterprise Gateway` / `Gemini platform API` / `Battle Mode` / `Hub`；
+     - **生硬直译润色**：`Always Proceed`（“总是直接继续” → **`始终自动执行`**）、`Seasonal touches`（“季节性点缀” → **`节日彩蛋`**）、`Ready to review`（“准备好进行审查” → **`待审阅`**）、`Banked resets vault`（“储备重置保险柜” → **`储备重置额度库`**）、`Walkthrough`（“变更回顾” → **`执行总结`**）、`Provisioning`（“正在预配” → **`正在初始化环境`**）、`Stalled`（“已卡住” → **`已停滞`**）。
+2. **全量补齐官方未覆盖的 4 大英文盲区（含全量 176 款线上插件）**
+   - **Electron 原生主进程 (`app.asar`，官方 0% 覆盖)**：全面适配 v2.43.1 全部 209 个主进程模块（顶部菜单、系统托盘、`computerTray` / `desktopTrayController`、原生退出/SSH/WSL/通行密钥/剪贴板弹窗、以及全新 `ideInstall/wizardHtml.js` 安装向导页面），必需规则 **0 失配**；
+   - **全部 176 款线上插件市场与 1,277 条子技能（官方 <1% 覆盖）**：直连核查 `gstatic.com` 最新官方（39 款）+ 合作伙伴（137 款）插件目录及全部 176 个 `.zip` 压缩包，100% 补齐最新上线扩展（`Boost`、`Bigdata.com`、`Bright Data`、`Datasite`、`DeepJudge`、`Clarivate IPOne`、`Juro 合同管理`、`Laurel`、`LegalZoom`、`Lloyd`、`Perplexity API`、更新后的 `GitHub`/`Gemini API`/`Sentry`/`Stitch`）以及全部内部子技能/子智能体/护栏规则与 Unity 37 项技能描述；引擎同时新增弯引号/长破折号归一化回退，杜绝标点差异漏匹；
+   - **后端 Mendel 动态配置与内置技能**：100% 覆盖 6 大引导角色卡片与全部示例提示词、市场货架分类 (`Shelves`)、以及 2.43.1 新增的内置技能；
+   - **Web 前端未国际化硬编码 UI 与内置 Swarm Board 面板**：精准覆盖 `main.js` 中未接入 `chrome.i18n` 的设置项、限额提示、网页搜索/排队状态、PDF 查看器、错误提示、图标选择器以及内置蜂群侧边栏 (`swarm_board`) 全套界面。
+3. **大幅减负瘦身，零卡顿、零依赖、更新自愈**
+   - 剔除原全量词库中已被官方良好覆盖或已废弃的冗余英文词条，核心精准聚焦差异补全与精校；
+   - 保留零外部依赖内存编译器、五级路径探测、UAC 自动提权、四通道零重启热生效与更新自愈守护。
 
 ---
 
-## 📂 项目工程结构
+## 🚀 快速开始（建议配合官方简体中文使用）
 
-本项目采用**模块化分类词库 + 内存实时编译器**架构，**零第三方 npm 依赖**，既方便普通用户直接运行，也方便社区开发者阅读源码与提交词条 PR：
+1. **开启官方简体中文**（推荐）：在 Antigravity 客户端中打开 **设置 (`Ctrl + ,`) → 外观 (Appearance) → 语言 (Language)**，选择 **简体中文**。
+2. **下载并解压本补丁**：前往 **[Releases 页面](../../releases/latest)** 下载 `Antigravity-Chinese-Patch-v5.0.1.zip` 并完整解压到任意目录。
+3. **双击运行 `install.bat`**：
+   - 当前已打开的窗口会通过 CDP 实时补全未覆盖英文并原地精校官方机翻；
+   - 重启一次客户端后，主世界 `/i18n/zh-CN.json` 源头精校拦截与 Electron 原生菜单/托盘汉化将 100% 零闪烁生效。
+
+### 🧹 如何卸载（恢复官方原版）
+双击运行 **`uninstall.bat`**，自动移除后台自愈服务并将客户端无损恢复为官方原包，重启生效。
+
+---
+
+## 📂 项目工程结构（v5.0 减负架构）
 
 ```text
 Antigravity-Chinese-Patch/
-├── locales/zh-CN/               # 模块化中文词库（扁平 JSON，按字母序排列）
-│   ├── ui-core.json             # 主界面、侧边栏、收件箱、对话流与通用组件
-│   ├── settings.json            # 设置中心全模块（双布局、权限、编排器、浏览器、快捷键等）
-│   ├── marketplace.json         # 自定义市场货架分类 (Shelves)、插件简介与推荐提示词
-│   ├── marketplace-skills.json  # 远程市场全部 118 款扩展内部子技能、子智能体与规则简介
-│   ├── skills-agents.json       # 内置技能、子智能体、蜂群 (Swarm)、自动化与引导角色卡片
-│   ├── remote-computer.json     # Computer Use 电脑操控、WSL、SSH 远程与通行密钥认证
-│   ├── settings-context.json    # 设置界面特定短词上下文映射（如 Plan -> 订阅方案）
-│   ├── patterns.js              # 动态正则表达式、跨节点混合语义规则与局部替换表
-│   └── main-process.js          # Electron 主进程 dist/*.js 静态替换与原生菜单/弹窗词表
-├── src/                       # 核心源码（100% Node.js 标准库实现）
-│   ├── cli.js                 # 统一命令行调度入口 (install / uninstall / status / daemon)
-│   ├── compiler.js            # 内存级极速词库合并与前端注入载荷编译器 (<30ms)
-│   ├── core/                  # 五级路径探测 (detector)、纯内存 ASAR 引擎、CDP 热注入与补丁编排
-│   ├── daemon/                # 动态路径 VBS 守护生成、更新代理与软链接被动保护
-│   └── runtime/               # 浏览器端高性能 DOM 翻译运行时与 Electron 主进程/Preload 钩子
-├── tools/                     # 开发者维护与构建工具
-│   ├── extract-all.js         # 四源合一英文提取与覆盖率审计器（含 language_server Mendel 解析）
-│   ├── lint-locales.js        # 词库去重、排序、语法与纯 ASCII 脚本静态检查器
-│   └── build-release.js       # 最小化纯净 Release 发布包打包与隐私门禁校验工具
+├── locales/zh-CN/               # 差异化瘦身词库 + 官方源头精校表
+│   ├── official-overrides.json  # 官方 /i18n/zh-CN.json 304 条漏翻与机翻源头精校表（含占位符校验）
+│   ├── frontend-gaps.json       # 前端未国际化硬编码 UI、Swarm Board 面板与后端斜杠/IPC 补漏
+│   ├── marketplace.json         # 176 款线上市场货架分类 (Shelves)、扩展简介与推荐提示词
+│   ├── marketplace-skills.json  # 176 款市场扩展与本地生态 1,277 条子技能、子智能体与护栏规则简介
+│   ├── skills-agents.json       # 内置技能、后端 Mendel 6 大引导角色卡片与示例提示词
+│   ├── settings-context.json    # 极简设置短词上下文消歧映射
+│   ├── patterns.js              # 精简动态正则（仅覆盖未国际化模板、货架卡片与 CDP 热精校）
+│   └── main-process.js          # Electron 主进程 dist/*.js 静态替换与原生菜单/托盘/弹窗词表
+├── src/                         # 核心源码（100% Node.js 标准库，零外部依赖）
+│   ├── cli.js                   # 统一命令行调度入口 (install / uninstall / status / daemon)
+│   ├── compiler.js              # 内存级编译器（主世界 fetch 拦截器 + 轻量前端载荷 + 主进程钩子）
+│   ├── core/                    # 五级路径探测 (detector)、纯内存 ASAR 引擎、CDP 热注入与补丁编排
+│   ├── daemon/                  # 动态路径 VBS 守护生成、更新代理与软链接被动保护
+│   └── runtime/                 # 渲染进程 DOM 补漏/热精校运行时与主进程/Preload 钩子
+├── tools/                       # 开发者维护与构建工具
+│   ├── extract-all.js           # 五源合一差异审计器（实时拉取官方 zh-CN.json 与全软件对比）
+│   ├── lint-locales.js          # 词库去重、官方精校占位符 100% 一致性门禁与纯 ASCII 校验
+│   └── build-release.js         # 最小化纯净 Release 打包与隐私门禁校验工具
 ├── tests/
-│   └── run-tests.js           # 单元测试与架构回归测试套件
-├── install.bat                # Windows 一键双击安装入口
-└── uninstall.bat              # Windows 一键双击卸载入口
+│   └── run-tests.js             # 单元测试、主世界 fetch 拦截测试与 2.43.1 架构回归测试套件
+├── install.bat                  # Windows 一键双击安装入口
+└── uninstall.bat                # Windows 一键双击卸载入口
 ```
 
 ---
 
-## 🛠️ 高级命令行与开发者用法
-
-如果您的电脑安装了 Node.js（或直接通过 `install.bat` 透传参数），可使用以下高级功能：
+## 🛠️ 开发者命令
 
 ```powershell
-# 查看当前客户端版本、汉化状态与守护进程健康体检报告
+# 查看客户端版本、汉化状态与守护进程体检报告
 node src/cli.js status
 
-# 纯静态安装模式（仅注入汉化补丁，不注册后台更新自愈服务）
-.\install.bat --no-daemon
-
-# 手动指定非常规位置的 Antigravity 安装目录
-.\install.bat --path="D:\CustomApps\Antigravity"
-
-# 纯内存模拟打补丁验证（仅在内存中演练并校验完整性，不修改任何磁盘文件）
-.\install.bat --dry-run
-
-# [开发者] 运行词库规范检查与自动化回归测试套件
+# 运行词库占位符门禁静态检查与全部自动化回归测试
 npm test
 
-# [开发者] 运行四源合一英文词条覆盖率审计（客户端升级新版本后排查新词条）
+# 运行五源合一官方中文差异与覆盖率审计（客户端升级新版本后排查新漏翻/新机翻）
 npm run audit
 
-# [开发者] 编译打包纯净的 GitHub Release 发布压缩包（输出至 dist-release/）
+# 纯内存模拟打补丁校验（不修改任何磁盘文件）
+npm run dry-run
+
+# 打包纯净的 GitHub Release 发布压缩包（输出至 dist-release/）
 npm run build
 ```
-
----
-
-## 🤝 参与贡献
-
-欢迎提交 Issue 反馈新版本中未覆盖的英文界面截图，或直接修改 `locales/zh-CN/*.json` 发起 Pull Request！提交前请运行 `npm test` 确保词库无跨文件重复键且通过全部回归测试。
 
 ---
 

@@ -1,6 +1,6 @@
 /**
- * Antigravity 中文汉化补丁 v4.2 - Electron 主进程静态与动态翻译词表
- * 全面适配 Antigravity 2.12.x ~ 2.38.0+
+ * Antigravity 中文汉化补丁 v5.0 - Electron 主进程静态与动态翻译词表
+ * 全面适配 Antigravity 2.12.x ~ 2.43.1+（官方主进程 0% 多语言覆盖，由本模块全量补全）
  */
 
 'use strict';
@@ -55,6 +55,11 @@ const STATIC_FILE_RULES = {
       "optional": true
     },
     {
+      "original": "label: 'New Window',\n                    click: () => {\n                        const entryUrl = resolveLocalHubEntryUrl();",
+      "translated": "label: '新建窗口',\n                    click: () => {\n                        const entryUrl = resolveLocalHubEntryUrl();",
+      "optional": true
+    },
+    {
       "original": "label: 'No agents running'",
       "translated": "label: '无智能体运行'"
     },
@@ -64,7 +69,12 @@ const STATIC_FILE_RULES = {
     },
     {
       "original": "label: 'Quit',\n                click: () => {",
-      "translated": "label: '退出',\n                click: () => {"
+      "translated": "label: '退出',\n                click: () => {",
+      "optional": true
+    },
+    {
+      "original": "label: 'Quit',\n                        click: () => {",
+      "translated": "label: '退出',\n                        click: () => {"
     },
     {
       "original": "buttons: ['Cancel', 'Quit']",
@@ -144,7 +154,12 @@ const STATIC_FILE_RULES = {
   "tray.js": [
     {
       "original": "(count > 0 ? `${count}` : 'No') +\n                    ' agent' +\n                    (count === 1 ? '' : 's') +\n                    ' running'",
-      "translated": "(count > 0 ? `${count} 个` : '无') +\n                    '智能体' +\n                    '' +\n                    '运行中'"
+      "translated": "(count > 0 ? `${count} 个` : '无') +\n                    '智能体' +\n                    '' +\n                    '运行中'",
+      "optional": true
+    },
+    {
+      "original": "return ((count > 0 ? `${count}` : 'No') +\n        ' agent' +\n        (count === 1 ? '' : 's') +\n        ' running');",
+      "translated": "return ((count > 0 ? `${count} 个` : '无') +\n        '智能体' +\n        '' +\n        '运行中');"
     }
   ],
   "updater.js": [
@@ -320,31 +335,38 @@ const STATIC_FILE_RULES = {
   "ideInstall/wizardHtml.js": [
     {
       "original": "<title>Welcome to Antigravity</title>",
-      "translated": "<title>欢迎使用 Antigravity</title>"
+      "translated": "<title>欢迎使用 Antigravity</title>",
+      "optional": true
     },
     {
       "original": ">Setting up…</div>",
-      "translated": ">正在准备…</div>"
+      "translated": ">正在初始化设置…</div>",
+      "optional": true
     },
     {
       "original": "alt=\"Antigravity Icon\"",
-      "translated": "alt=\"Antigravity 图标\""
+      "translated": "alt=\"Antigravity 图标\"",
+      "optional": true
     },
     {
       "original": "<h1>Welcome to the new Antigravity!</h1>",
-      "translated": "<h1>欢迎使用全新 Antigravity！</h1>"
+      "translated": "<h1>欢迎体验全新 Antigravity！</h1>",
+      "optional": true
     },
     {
-      "original": "Antigravity has been redesigned to put agents first with new capabilities. If you'd still like a code editor, you can download it as a separate app named <b>Antigravity IDE</b>.",
-      "translated": "Antigravity 已全新设计，以智能体为核心并带来全新功能。如果您仍需要代码编辑器，可以单独下载 <b>Antigravity IDE</b>。"
+      "original": "<p>Antigravity has been redesigned to put agents first with new capabilities. If you'd still like a code editor, you can download it as a separate app named <b>Antigravity IDE</b>.</p>",
+      "translated": "<p>Antigravity 已全面重塑为以智能体为核心的新一代工作台，并带来多项全新能力。如果您仍需要传统代码编辑器，可单独下载名为 <b>Antigravity IDE</b> 的独立应用。</p>",
+      "optional": true
     },
     {
       "original": "<span>Download the Antigravity IDE</span>",
-      "translated": "<span>下载 Antigravity IDE</span>"
+      "translated": "<span>同时下载 Antigravity IDE</span>",
+      "optional": true
     },
     {
-      "original": ">Explore the new Antigravity</button>",
-      "translated": ">开始探索全新 Antigravity</button>"
+      "original": "id=\"btn-skip\">Explore the new Antigravity</button>",
+      "translated": "id=\"btn-skip\">开始探索全新 Antigravity</button>",
+      "optional": true
     }
   ],
   "ideInstall/constants.js": [
@@ -728,6 +750,16 @@ const STATIC_FILE_RULES = {
       "original": "? `${asked[0]} for ${hostPromptsMarked ? asked[1] : label}`",
       "translated": "? `${hostPromptsMarked ? asked[1] : label} 的${asked[0]}`",
       "optional": true
+    },
+    {
+      "original": "title: `SSH: ${label}`,",
+      "translated": "title: `SSH：${label}`,",
+      "optional": true
+    },
+    {
+      "original": "title: `SSH: ${text.label}`,",
+      "translated": "title: `SSH：${text.label}`,",
+      "optional": true
     }
   ],
   "remote/sshPromptPreload.js": [
@@ -984,6 +1016,16 @@ const STATIC_FILE_RULES = {
       "original": "detail: `Any ${what} still running on it stops. The server starts again with this app's version.`,",
       "translated": "detail: `主机上仍在运行的任何${what}都将被停止，随后服务器将以当前客户端版本重新启动。`,",
       "optional": true
+    },
+    {
+      "original": "detail: `Could not load ${label} (${errorDescription || errorCode}).`,",
+      "translated": "detail: `无法加载 ${label}（${errorDescription || errorCode}）。`,",
+      "optional": true
+    },
+    {
+      "original": "detail: `The window stopped unexpectedly (${reason}).`,",
+      "translated": "detail: `窗口意外终止（${reason}）。`,",
+      "optional": true
     }
   ],
   "remote/sshArgs.js": [
@@ -1208,6 +1250,33 @@ const STATIC_FILE_RULES = {
       "original": "{ id: exports.TRAY_STOP_ALL_ID, label: 'Stop all agents', click: () => a.stopAll() },",
       "translated": "{ id: exports.TRAY_STOP_ALL_ID, label: '停止所有智能体', click: () => a.stopAll() },",
       "optional": true
+    },
+    {
+      "original": "label: 'Stop all desktop agents',",
+      "translated": "label: '停止所有桌面智能体',",
+      "optional": true
+    }
+  ],
+  "webviewBrowser.js": [
+    {
+      "original": "buttons: ['Allow', 'Block'],",
+      "translated": "buttons: ['允许', '阻止'],",
+      "optional": true
+    },
+    {
+      "original": "title: 'Clipboard access',",
+      "translated": "title: '剪贴板访问权限',",
+      "optional": true
+    },
+    {
+      "original": "message: `${origin} wants to read your clipboard.`,",
+      "translated": "message: `${origin} 请求读取您的剪贴板。`,",
+      "optional": true
+    },
+    {
+      "original": "detail: 'Only allow clipboard access if you expect this site to paste text or data.',",
+      "translated": "detail: '仅当您预期此网站需要粘贴文本或数据时才允许访问剪贴板。',",
+      "optional": true
     }
   ]
 };
@@ -1354,6 +1423,10 @@ const MAIN_DYNAMIC_EXACT = {
   "Accept updated host keys?": "接受更新后的主机密钥吗？",
   "Review in Hub": "在主界面查看",
   "Stop all agents": "停止所有智能体",
+  "Stop all desktop agents": "停止所有桌面智能体",
+  "Block": "阻止",
+  "Clipboard access": "剪贴板访问权限",
+  "Only allow clipboard access if you expect this site to paste text or data.": "仅当您预期此网站需要粘贴文本或数据时才允许访问剪贴板。",
   "Deny && Stop": "拒绝并停止",
   "Deny & Stop": "拒绝并停止",
   "Stop": "停止",

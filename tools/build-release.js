@@ -1,7 +1,7 @@
 /**
- * Antigravity 中文汉化补丁 v4.2 - 最小化纯净 GitHub Release 构建与安全校验工具
+ * Antigravity 中文汉化补丁 v5.0 - 最小化纯净 GitHub Release 构建与安全校验工具
  *
- * 输出目录：dist-release/Antigravity-Chinese-Patch-v4.2.0/ 及对应 .zip 压缩包
+ * 输出目录：dist-release/Antigravity-Chinese-Patch-v5.0.0/ 及对应 .zip 压缩包
  * 严格校验：确保发布包中零个人文件、零原始 .asar 快照、零本机硬编码路径泄漏！
  */
 
@@ -52,8 +52,10 @@ function generateUsageTxt() {
   return `Antigravity 中文汉化补丁 v${PATCH_VERSION} 快速使用说明
 ======================================================
 
-适用版本：Google Antigravity 桌面客户端（已全面适配至 v${TARGET_AGY_VERSION}+）
+适用版本：Google Antigravity 桌面客户端（已全面适配至 v${TARGET_AGY_VERSION}+ 官方中文伴生补全与精校模式）
 运行环境：Windows 10 / 11（无需安装 Node.js，零外部依赖）
+
+前置建议：在 Antigravity 客户端“设置 → 外观 → 语言”中启用官方“简体中文”；本补丁将自动对官方未覆盖的 4 大区域（Electron 主进程菜单/托盘/弹窗/向导、163 款插件市场与子技能、后端 Mendel 引导卡片与货架、前端未国际化硬编码 UI 及 Swarm Board 面板）进行补全，并在源头零闪烁精校官方中文的 292 条漏翻与机翻词条。
 
 一、一键安装（只需 2 步）
 -------------------------
